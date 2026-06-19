@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Résultats phishing — ShieldPME{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="page-title">Résultats — {{ campaign.name }}<small>{{ campaign.created_at| mtl('%d/%m/%Y') }}</small></div>
+  <div class="flex gap-2">
+    <a href="{{ url_for('phishing.index') }}" class="btn btn-secondary btn-sm">← Retour</a>
+    {% if email_configure %}
+    <form method="POST" action="{{ url_for('phishing.envoyer_email', campaign_id=campaign.id) }}">
+      <button type="submit" class="btn btn-primary btn-sm">📧 Envoyer PDF</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Envoyés</div><div class="stat-value info">{{ campaign.sent_count }}</div></div>
+  <div class="stat-card">
+    <div class="stat-label">Ont cliqué</div>
+    <div class="stat-value {% if taux>30 %}danger{% elif taux>15 %}warn{% else %}ok{% endif %}">{{ campaign.clicked_count }}</div>
+    <div class="stat-sub">{{ taux }}% taux de clic</div>
+  </div>
+  <div class="stat-card"><div class="stat-label">Formés</div><div class="stat-value ok">{{ campaign.trained_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">N'ont pas cliqué</div><div class="stat-value ok">{{ campaign.sent_count - campaign.clicked_count }}</div></div>
+</div>
+<div class="card">
+  <div class="card-header"><span class="card-title">Analyse</span></div>
+  {% if taux > 30 %}
+  <div class="alert alert-error mb-3"><strong>Risque élevé :</strong> {{ taux }}% ont cliqué. Formation urgente recommandée.</div>
+  {% elif taux > 15 %}
+  <div class="alert alert-warning mb-3"><strong>Risque modéré :</strong> {{ taux }}% de taux de clic. Organisez une sensibilisation.</div>
+  {% else %}
+  <div class="alert alert-success mb-3"><strong>Bonne vigilance :</strong> Seulement {{ taux }}% de clics.</div>
+  {% endif %}
+  <div class="text-small">
+    <p class="mb-2"><strong>Recommandations :</strong></p>
+    <p class="mb-1">→ Organisez une session de formation sur la reconnaissance des emails frauduleux</p>
+    <p class="mb-1">→ Rappelez les procédures à suivre en cas d'email suspect</p>
+    <p class="mb-1">→ Activez la double authentification sur les comptes email</p>
+    <p>→ Répétez la simulation dans 3 mois pour mesurer l'amélioration</p>
+  </div>
+</div>
+{% if not email_configure %}
+<div class="alert alert-info mt-3">📧 Ajoutez GMAIL_ADDRESS dans .env pour envoyer ce rapport par email.</div>
+{% endif %}
+<div class="mt-3 flex gap-2">
+  <a href="{{ url_for('phishing.index') }}" class="btn btn-secondary">Nouvelle campagne</a>
+  {% if email_configure %}
+  <form method="POST" action="{{ url_for('phishing.envoyer_email', campaign_id=campaign.id) }}">
+    <button type="submit" class="btn btn-primary">📧 Recevoir par email (PDF)</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

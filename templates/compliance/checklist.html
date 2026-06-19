@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Conformité — ShieldPME{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="page-title">Conformité PIPEDA / Loi 25<small>Évaluez votre conformité aux lois canadiennes</small></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Checklist — 10 questions</span></div>
+    <form method="POST" action="{{ url_for('compliance.analyser') }}">
+      {% for q in questions %}
+      <div class="question-item">
+        <div class="question-cat">{{ q.loi }}</div>
+        <div class="question-text">{{ loop.index }}. {{ q.question }}</div>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="q{{ q.id }}" value="oui" required><span>✓ Oui</span></label>
+          <label class="radio-option"><input type="radio" name="q{{ q.id }}" value="partiel"><span>~ En cours</span></label>
+          <label class="radio-option"><input type="radio" name="q{{ q.id }}" value="non"><span>✗ Non</span></label>
+        </div>
+      </div>
+      {% endfor %}
+      <hr>
+      <div class="form-group">
+        {% if email_configure %}
+          <label class="checkbox-label">
+            <input type="checkbox" name="envoyer_email" checked>
+            <span>📧 Recevoir le rapport PDF à <strong>{{ current_user.email }}</strong></span>
+          </label>
+        {% else %}
+          <div class="text-small text-muted" style="padding:10px;background:var(--surface2);border-radius:5px;border:1px solid var(--border)">
+            📧 Ajoutez GMAIL_ADDRESS dans .env pour recevoir les rapports par email.
+          </div>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary">Analyser →</button>
+    </form>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-title mb-2">Lois couvertes</div>
+      <span class="tag badge-purple" style="display:block;margin-bottom:8px">Loi 25 Québec</span>
+      <p class="text-small text-muted mb-3">En vigueur depuis 2022</p>
+      <span class="tag badge-blue" style="display:block;margin-bottom:8px">PIPEDA</span>
+      <p class="text-small text-muted">Loi fédérale canadienne</p>
+    </div>
+    {% if checks %}
+    <div class="card mt-3">
+      <div class="card-title mb-2">Historique</div>
+      {% for c in checks %}
+      <div class="mb-2">
+        <div class="mono fw-600">{{ c.score }}/100</div>
+        <div class="text-small text-muted">{{ c.created_at| mtl('%d/%m/%Y') }}</div>
+        {% if email_configure %}
+        <form method="POST" action="{{ url_for('compliance.envoyer_email', check_id=c.id) }}">
+          <button class="btn btn-secondary btn-sm mt-1">📧 Email</button>
+        </form>
+        {% endif %}
+      </div>
+      {% if not loop.last %}<hr>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

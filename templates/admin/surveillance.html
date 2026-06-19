@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Surveillance automatique — Admin{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="page-title">
+    Surveillance automatique
+    <small>Tâches manuelles pour les abonnés Pro</small>
+  </div>
+  <a href="{{ url_for('admin.index') }}" class="btn btn-secondary btn-sm">← Retour</a>
+</div>
+
+<div class="alert alert-info mb-3">
+  ℹ️ En production, ces tâches peuvent être planifiées avec un <strong>cron job</strong> sur Railway
+  ou un service comme <strong>cron-job.org</strong> pour s'exécuter automatiquement.
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">◎ Surveillance HIBP</span>
+    </div>
+    <p class="text-small text-muted mb-3">
+      Vérifie les emails de toutes les entreprises <strong>Pro</strong>
+      dans HaveIBeenPwned et envoie une alerte en cas de nouvelle fuite détectée.
+    </p>
+    <div class="text-small mb-3">
+      <div class="mb-1">→ Plan requis : <span class="tag tag-info">Pro</span></div>
+      <div>→ Fréquence recommandée : <strong>1×/semaine</strong></div>
+    </div>
+    <form method="POST" action="{{ url_for('admin.lancer_fuites') }}"
+          onsubmit="return confirm('Lancer la surveillance HIBP pour tous les abonnés Pro ?')">
+      <button type="submit" class="btn btn-primary btn-full">▶ Lancer maintenant</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📧 Rapports mensuels</span>
+    </div>
+    <p class="text-small text-muted mb-3">
+      Envoie un rapport PDF complet par email à chaque entreprise <strong>Pro</strong>
+      avec leur score de risque, audits, fuites et conformité.
+    </p>
+    <div class="text-small mb-3">
+      <div class="mb-1">→ Plan requis : <span class="tag tag-info">Pro</span></div>
+      <div>→ Fréquence recommandée : <strong>1×/mois</strong></div>
+    </div>
+    <form method="POST" action="{{ url_for('admin.lancer_rapports') }}"
+          onsubmit="return confirm('Envoyer les rapports mensuels à tous les abonnés Pro ?')">
+      <button type="submit" class="btn btn-primary btn-full">▶ Envoyer maintenant</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">⚠ Alertes inactivité</span>
+    </div>
+    <p class="text-small text-muted mb-3">
+      Envoie un rappel aux entreprises <strong>PME et Pro</strong>
+      qui n'ont pas fait d'audit depuis plus de 30 jours.
+    </p>
+    <div class="text-small mb-3">
+      <div class="mb-1">→ Plan requis : <span class="tag tag-warn">PME</span> ou <span class="tag tag-info">Pro</span></div>
+      <div>→ Fréquence recommandée : <strong>1×/semaine</strong></div>
+    </div>
+    <form method="POST" action="{{ url_for('admin.lancer_alertes') }}"
+          onsubmit="return confirm('Envoyer les alertes d\'inactivité ?')">
+      <button type="submit" class="btn btn-primary btn-full">▶ Envoyer maintenant</button>
+    </form>
+  </div>
+
+</div>
+
+<!-- Cron job instructions -->
+<div class="card mt-3">
+  <div class="card-header"><span class="card-title">⚙ Automatiser avec cron-job.org (gratuit)</span></div>
+  <p class="text-small text-muted mb-3">
+    Pour que ces tâches s'exécutent automatiquement sans intervention manuelle,
+    configurez des appels HTTP planifiés sur <strong>cron-job.org</strong>.
+  </p>
+
+  <div style="background:var(--surface2);border-radius:6px;padding:16px;font-family:'IBM Plex Mono',monospace;font-size:12px">
+    <div class="text-muted mb-2"># URLs à appeler (POST, avec header X-Cron-Secret)</div>
+    <div class="mb-1">POST https://votredomaine.ca/admin/surveillance/fuites</div>
+    <div class="mb-1">POST https://votredomaine.ca/admin/surveillance/rapports</div>
+    <div>POST https://votredomaine.ca/admin/surveillance/alertes</div>
+  </div>
+
+  <div class="text-small text-muted mt-3">
+    <strong>Note :</strong> Ajoutez <code>CRON_SECRET=votre_secret</code> dans votre .env
+    et vérifiez ce header dans les routes pour sécuriser les appels automatiques.
+  </div>
+</div>
+
+{% endblock %}

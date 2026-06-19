@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Vérification du {{ sess.created_at | mtl('%d/%m/%Y') }} — ShieldPME{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div class="page-title">
+    Vérification du {{ sess.created_at | mtl('%d/%m/%Y à %H:%M') }}
+    <small>{{ sess.nb_emails }} email(s) · {{ sess.nb_fuites }} fuite(s)</small>
+  </div>
+  <div class="flex gap-2">
+    <a href="{{ url_for('leaks.index') }}" class="btn btn-secondary btn-sm">← Retour</a>
+    {% if email_configure %}
+    <form method="POST" action="{{ url_for('leaks.pdf_session', session_id=sess.id) }}">
+      <button class="btn btn-primary btn-sm">📧 Envoyer PDF</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Résumé de la session -->
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+  <div class="stat-card">
+    <div class="stat-label">Emails vérifiés</div>
+    <div class="stat-value info">{{ sess.nb_emails }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Fuites trouvées</div>
+    <div class="stat-value {% if sess.nb_fuites > 0 %}danger{% else %}ok{% endif %}">{{ sess.nb_fuites }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Emails propres</div>
+    <div class="stat-value ok">{{ sess.nb_propres }}</div>
+  </div>
+</div>
+
+<!-- Liste des emails vérifiés -->
+<div class="card mb-3">
+  <div class="card-header"><span class="card-title">Emails vérifiés</span></div>
+  {% set compromis_set = alertes | map(attribute='email_leaked') | list %}
+  {% for email in emails %}
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px">
+    <span class="mono">{{ email }}</span>
+    {% if email in compromis_set %}
+      <span class="tag tag-haute">⚠ Compromis</span>
+    {% else %}
+      <span class="tag tag-info">✓ Propre</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Détail des fuites -->
+{% if alertes %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Détail des fuites</span>
+    <span class="text-small text-muted">{{ alertes|length }} fuite(s)</span>
+  </div>
+  {% for a in alertes %}
+  <div style="padding:16px;border-bottom:1px solid var(--border)">
+    <div class="flex-between mb-2">
+      <div>
+        <span class="fw-600" style="font-size:14px">{{ a.source }}</span>
+        <span class="mono text-muted" style="font-size:12px;margin-left:10px">{{ a.email_leaked }}</span>
+      </div>
+      <span class="tag {% if 'lev' in (a.gravite or '')|lower %}tag-haute{% else %}tag-moyenne{% endif %}">
+        {{ a.gravite or 'Élevée' }}
+      </span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">
+      <div>
+        <span class="text-muted">Date de la fuite :</span>
+        <span class="mono fw-600">{{ a.breach_date or '—' }}</span>
+      </div>
+      <div>
+        <span class="text-muted">Détectée le :</span>
+        <span>{{ a.detected_at | mtl('%d/%m/%Y') }}</span>
+      </div>
+      {% if a.donnees_exposees %}
+      <div style="grid-column:span 2">
+        <span class="text-muted">Données exposées :</span>
+        <span>{{ a.donnees_exposees }}</span>
+      </div>
+      {% endif %}
+      {% if a.description %}
+      <div style="grid-column:span 2;color:var(--muted);line-height:1.5">
+        {{ a.description }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:32px">
+  <div style="font-size:28px;margin-bottom:8px">✅</div>
+  <div class="fw-600">Aucune fuite détectée lors de cette vérification</div>
+</div>
+{% endif %}
+
+{% endblock %}

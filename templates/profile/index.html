@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil — ShieldPME{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div class="page-title">
+    Mon profil
+    <small>Gérer les informations de votre entreprise</small>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+  <!-- Informations entreprise -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Informations de l'entreprise</span>
+    </div>
+    <form method="POST" action="{{ url_for('profile.modifier_infos') }}">
+      <div class="form-group">
+        <label>Nom de l'entreprise</label>
+        <input type="text" name="name" value="{{ current_user.name }}" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Secteur d'activité</label>
+          <select name="sector">
+            {% for s in ['Commerce','Alimentation','Santé','Comptabilité','Droit','Construction','Technologie','Éducation','Autre'] %}
+            <option value="{{ s }}" {% if current_user.sector == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nombre d'employés</label>
+          <input type="number" name="employees" value="{{ current_user.employees or 5 }}" min="1" max="500">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Domaine web</label>
+          <input type="text" name="domain" value="{{ current_user.domain or '' }}" placeholder="monentreprise.ca">
+        </div>
+        <div class="form-group">
+          <label>Province</label>
+          <select name="province">
+            {% for p in ['Québec','Ontario','Colombie-Britannique','Alberta','Autre'] %}
+            <option value="{{ p }}" {% if current_user.province == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Sauvegarder les informations</button>
+    </form>
+  </div>
+
+  <!-- Changer email -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Changer l'email</span>
+    </div>
+    <div class="text-small text-muted mb-3">
+      Email actuel : <strong>{{ current_user.email }}</strong>
+    </div>
+    <form method="POST" action="{{ url_for('profile.changer_email') }}">
+      <div class="form-group">
+        <label>Nouvel email</label>
+        <input type="email" name="email" placeholder="nouveau@email.ca" required>
+      </div>
+      <div class="form-group">
+        <label>Confirmer avec votre mot de passe</label>
+        <input type="password" name="password_confirm" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-secondary">Changer l'email</button>
+    </form>
+  </div>
+
+  <!-- Changer mot de passe -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Changer le mot de passe</span>
+    </div>
+    <form method="POST" action="{{ url_for('profile.changer_mot_de_passe') }}">
+      <div class="form-group">
+        <label>Ancien mot de passe</label>
+        <input type="password" name="ancien_mdp" placeholder="••••••••" required>
+      </div>
+      <div class="form-group">
+        <label>Nouveau mot de passe (min. 8 caractères)</label>
+        <input type="password" name="nouveau_mdp" placeholder="••••••••" required minlength="8">
+      </div>
+      <div class="form-group">
+        <label>Confirmer le nouveau mot de passe</label>
+        <input type="password" name="confirmation_mdp" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
+    </form>
+  </div>
+
+  <!-- Zone danger -->
+  <div class="card" style="border-color:var(--danger)">
+    <div class="card-header">
+      <span class="card-title text-danger">Zone de danger</span>
+    </div>
+    <p class="text-small text-muted mb-3">
+      La suppression de votre compte est <strong>irréversible</strong>.
+      Toutes vos données (audits, politiques, fuites, campagnes) seront
+      définitivement supprimées.
+    </p>
+    <button onclick="document.getElementById('modal-delete').style.display='flex'"
+            class="btn btn-danger">Supprimer mon compte</button>
+  </div>
+
+</div>
+
+<!-- Modal suppression -->
+<div id="modal-delete" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+     z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:400px;max-width:90vw;border-color:var(--danger)">
+    <div class="card-title text-danger mb-3">Confirmer la suppression</div>
+    <p class="text-small mb-3">
+      Entrez votre mot de passe pour confirmer la suppression définitive de votre compte.
+    </p>
+    <form method="POST" action="{{ url_for('profile.supprimer_compte') }}">
+      <div class="form-group">
+        <label>Votre mot de passe</label>
+        <input type="password" name="password_delete" placeholder="••••••••" required>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button type="button" onclick="document.getElementById('modal-delete').style.display='none'"
+                class="btn btn-secondary">Annuler</button>
+        <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

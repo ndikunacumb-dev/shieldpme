@@ -1,0 +1,211 @@
+{% extends 'admin_base.html' %}
+{% block title %}{{ company.name }} — Admin ShieldPME{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div class="page-title">
+    {{ company.name }}
+    <small>Fiche complète · {{ company.email }}</small>
+  </div>
+  <div class="flex gap-2">
+    <a href="{{ url_for('admin.entreprises') }}" class="btn btn-secondary btn-sm">← Retour</a>
+  </div>
+</div>
+
+<!-- Infos entreprise -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Informations</span></div>
+    <table class="table">
+      <tr><td class="text-muted">Nom</td><td class="fw-600">{{ company.name }}</td></tr>
+      <tr><td class="text-muted">Email</td><td class="mono">{{ company.email }}</td></tr>
+      <tr><td class="text-muted">Secteur</td><td>{{ company.sector or '—' }}</td></tr>
+      <tr><td class="text-muted">Employés</td><td class="mono">{{ company.employees or '—' }}</td></tr>
+      <tr><td class="text-muted">Province</td><td>{{ company.province or '—' }}</td></tr>
+      <tr><td class="text-muted">Domaine</td><td class="mono">{{ company.domain or '—' }}</td></tr>
+      <tr><td class="text-muted">Plan</td><td>{{ company.plan }}</td></tr>
+      <tr><td class="text-muted">Inscription</td><td>{{ company.created_at| mtl }}</td></tr>
+      <tr>
+        <td class="text-muted">Statut</td>
+        <td>
+          {% if company.is_active_acc %}
+            <span class="tag tag-info">Actif</span>
+          {% else %}
+            <span class="tag tag-critique">Suspendu</span>
+          {% endif %}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Actions admin -->
+  <div>
+    <div class="card mb-3">
+      <div class="card-header"><span class="card-title">Actions</span></div>
+
+      <!-- Suspendre / Réactiver -->
+      <form method="POST" action="{{ url_for('admin.suspendre', company_id=company.id) }}">
+        <button type="submit" class="btn btn-full mb-2
+          {% if company.is_active_acc %}btn-danger{% else %}btn-success{% endif %}">
+          {% if company.is_active_acc %}⏸ Suspendre le compte{% else %}▶ Réactiver le compte{% endif %}
+        </button>
+      </form>
+
+      <!-- Reset mot de passe -->
+      <div style="border:1px solid var(--border);border-radius:5px;padding:12px;margin-bottom:8px">
+        <div class="text-small fw-600 mb-2">Réinitialiser le mot de passe</div>
+        <form method="POST" action="{{ url_for('admin.reset_mdp', company_id=company.id) }}">
+          <div style="display:flex;gap:8px">
+            <input type="password" name="nouveau_mdp" placeholder="Nouveau mot de passe" minlength="8" required style="flex:1">
+            <button type="submit" class="btn btn-secondary btn-sm">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Supprimer -->
+      <button onclick="document.getElementById('modal-del').style.display='flex'"
+              class="btn btn-danger btn-full">🗑 Supprimer définitivement</button>
+    </div>
+
+    <!-- Stats rapides -->
+    <div class="stats-grid" style="grid-template-columns:repeat(2,1fr)">
+      <div class="stat-card">
+        <div class="stat-label">Audits</div>
+        <div class="stat-value info">{{ audits|length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Fuites</div>
+        <div class="stat-value {% if fuites|length>0 %}danger{% else %}ok{% endif %}">{{ fuites|length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Campagnes</div>
+        <div class="stat-value info">{{ campagnes|length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Politiques</div>
+        <div class="stat-value info">{{ politiques|length }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Audits -->
+{% if audits %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title">Rapports d'audit</span>
+    <span class="text-small text-muted">{{ audits|length }}</span>
+  </div>
+  {% if last_audit_data %}
+  <div style="display:flex;gap:20px;align-items:center;padding:16px;background:var(--surface2);border-radius:6px;margin-bottom:12px">
+    <div class="score-ring {{ last_audit_data.niveau|lower }}">
+      <div class="score-number">{{ last_audit_data.score }}</div>
+      <div class="score-label">/100</div>
+    </div>
+    <div>
+      <div class="fw-600">Dernier audit : {{ last_audit_data.niveau }}</div>
+      <div class="text-small text-muted">{{ last_audit_data.resume }}</div>
+    </div>
+  </div>
+  {% endif %}
+  <table class="table">
+    <thead><tr><th>Date</th><th>Score</th><th>Niveau</th></tr></thead>
+    <tbody>
+      {% for a in audits %}
+      <tr>
+        <td class="text-small text-muted">{{ a.created_at| mtl('%d/%m/%Y %H:%M') }}</td>
+        <td class="mono fw-600" style="color:{% if a.score>=70 %}var(--success){% elif a.score>=40 %}var(--warn){% else %}var(--danger){% endif %}">
+          {{ a.score }}/100</td>
+        <td><span class="tag tag-{% if a.score>=70 %}info{% elif a.score>=40 %}haute{% else %}critique{% endif %}">{{ a.niveau }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Fuites -->
+{% if fuites %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title text-danger">Fuites de données</span>
+    <span class="text-small text-muted">{{ fuites|length }}</span>
+  </div>
+  <table class="table">
+    <thead><tr><th>Email compromis</th><th>Source</th><th>Date fuite</th><th>Détecté le</th></tr></thead>
+    <tbody>
+      {% for f in fuites %}
+      <tr>
+        <td class="mono text-small">{{ f.email_leaked }}</td>
+        <td>{{ f.source }}</td>
+        <td class="text-small text-muted">{{ f.breach_date }}</td>
+        <td class="text-small text-muted">{{ f.detected_at| mtl('%d/%m/%Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Politiques -->
+{% if politiques %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title">Documents générés</span>
+    <span class="text-small text-muted">{{ politiques|length }}</span>
+  </div>
+  <table class="table">
+    <thead><tr><th>Document</th><th>Type</th><th>Créé le</th></tr></thead>
+    <tbody>
+      {% for p in politiques %}
+      <tr>
+        <td class="fw-600">{{ p.title }}</td>
+        <td class="text-small text-muted mono">{{ p.type }}</td>
+        <td class="text-small text-muted">{{ p.created_at| mtl('%d/%m/%Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Campagnes -->
+{% if campagnes %}
+<div class="card mb-3">
+  <div class="card-header">
+    <span class="card-title">Campagnes phishing</span>
+  </div>
+  <table class="table">
+    <thead><tr><th>Nom</th><th>Envoyés</th><th>Clics</th><th>Taux</th><th>Statut</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for c in campagnes %}
+      {% set taux = ((c.clicked_count / c.sent_count * 100)|round(1)) if c.sent_count > 0 else 0 %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td class="mono">{{ c.sent_count }}</td>
+        <td class="mono">{{ c.clicked_count }}</td>
+        <td class="mono {% if taux>30 %}text-danger{% elif taux>15 %}text-warn{% else %}text-success{% endif %}">{{ taux }}%</td>
+        <td><span class="tag tag-info">{{ c.status }}</span></td>
+        <td class="text-small text-muted">{{ c.created_at| mtl('%d/%m/%Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Modal suppression -->
+<div id="modal-del" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;align-items:center;justify-content:center">
+  <div class="card" style="width:420px;border-color:var(--danger)">
+    <div class="card-title text-danger mb-3">Supprimer {{ company.name }} ?</div>
+    <p class="text-small mb-3">Cette action est <strong>irréversible</strong>. Toutes les données de cette entreprise (audits, fuites, politiques, campagnes) seront supprimées définitivement.</p>
+    <div class="flex gap-2">
+      <button onclick="document.getElementById('modal-del').style.display='none'" class="btn btn-secondary">Annuler</button>
+      <form method="POST" action="{{ url_for('admin.supprimer_entreprise', company_id=company.id) }}">
+        <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

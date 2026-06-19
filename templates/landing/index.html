@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShieldPME — Cybersécurité pour les PME canadiennes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #080c14;
+      --bg2:      #0d1420;
+      --surface:  #111827;
+      --border:   #1e2d45;
+      --border2:  #243552;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --accent:   #3b82f6;
+      --accent2:  #60a5fa;
+      --teal:     #06b6d4;
+      --green:    #10b981;
+      --red:      #ef4444;
+      --orange:   #f59e0b;
+      --purple:   #8b5cf6;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px; font-weight: 600;
+      color: var(--text); text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-logo .shield { font-size: 22px; }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .btn-nav {
+      padding: 8px 18px; border-radius: 6px; font-size: 13px;
+      font-weight: 500; text-decoration: none; font-family: inherit;
+      cursor: pointer; border: none; transition: all .2s;
+    }
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      border: 1px solid var(--accent);
+    }
+    .btn-primary:hover { background: #2563eb; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      pointer-events: none;
+      animation: glow-pulse 4s ease-in-out infinite;
+    }
+    @keyframes glow-pulse {
+      0%,100% { opacity: .6; transform: translate(-50%,-50%) scale(1); }
+      50%      { opacity: 1; transform: translate(-50%,-50%) scale(1.1); }
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.3);
+      padding: 6px 16px; border-radius: 100px;
+      font-size: 12px; color: var(--accent2);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 32px;
+      animation: fadeDown .6s ease both;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      animation: blink 2s ease infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    .hero h1 {
+      font-size: clamp(40px, 7vw, 80px);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      animation: fadeDown .6s ease .1s both;
+    }
+    .hero h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 18px; color: var(--muted); max-width: 560px;
+      margin: 0 auto 40px;
+      animation: fadeDown .6s ease .2s both;
+    }
+    .hero-cta {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+      animation: fadeDown .6s ease .3s both;
+    }
+    .btn-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px; border-radius: 8px;
+      font-size: 15px; font-weight: 600; font-family: inherit;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all .2s;
+    }
+    .btn-cta-primary {
+      background: var(--accent); color: #fff;
+    }
+    .btn-cta-primary:hover {
+      background: #2563eb; transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(59,130,246,0.35);
+    }
+    .btn-cta-secondary {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border2);
+    }
+    .btn-cta-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: repeat(4,1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .stat-item {
+      padding: 32px 24px; text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px; font-weight: 700;
+      color: var(--accent2);
+      display: block; margin-bottom: 4px;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); }
+
+    /* ── SECTION GÉNÉRIQUE ── */
+    section { position: relative; z-index: 1; padding: 96px 0; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .12em;
+      color: var(--accent); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-tag::before {
+      content: ''; display: block;
+      width: 24px; height: 1px; background: var(--accent);
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700; letter-spacing: -1px;
+      margin-bottom: 16px; line-height: 1.15;
+    }
+    .section-sub { font-size: 16px; color: var(--muted); max-width: 560px; }
+
+    /* ── MODULES GRID ── */
+    .modules-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; margin-top: 56px;
+    }
+    .module-tile {
+      background: var(--bg2); padding: 32px;
+      transition: background .2s;
+      position: relative; overflow: hidden;
+    }
+    .module-tile:hover { background: var(--surface); }
+    .module-tile::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--tile-color, var(--accent));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .3s;
+    }
+    .module-tile:hover::before { transform: scaleX(1); }
+    .tile-icon { font-size: 28px; margin-bottom: 14px; }
+    .tile-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .1em;
+      margin-bottom: 8px;
+    }
+    .tile-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .tile-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .tile-tag {
+      display: inline-block; margin-top: 16px;
+      padding: 3px 10px; border-radius: 4px;
+      font-size: 11px; font-weight: 600;
+      background: rgba(59,130,246,0.1); color: var(--accent2);
+    }
+
+    /* ── CONSEQUENCES ── */
+    .consequences-grid {
+      display: grid; grid-template-columns: repeat(2,1fr); gap: 20px;
+      margin-top: 56px;
+    }
+    .consequence-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 28px;
+      display: flex; gap: 18px; align-items: flex-start;
+      transition: border-color .2s;
+    }
+    .consequence-card:hover { border-color: var(--border2); }
+    .conseq-icon {
+      width: 44px; height: 44px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .conseq-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .conseq-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .conseq-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; margin-top: 10px;
+      padding: 4px 10px; border-radius: 4px; display: inline-block;
+    }
+
+    /* ── CAS RÉELS ── */
+    .cases-list { margin-top: 56px; display: flex; flex-direction: column; gap: 1px; background: var(--border); border-radius: 10px; overflow: hidden; }
+    .case-item {
+      background: var(--bg2); padding: 24px 28px;
+      display: grid; grid-template-columns: auto 1fr auto;
+      gap: 20px; align-items: start;
+      transition: background .15s;
+    }
+    .case-item:hover { background: var(--surface); }
+    .case-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; color: var(--muted);
+      padding-top: 3px; white-space: nowrap;
+    }
+    .case-company { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .case-desc { font-size: 13px; color: var(--muted); }
+    .case-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; font-weight: 600; color: var(--red);
+      white-space: nowrap; padding-top: 3px;
+    }
+
+    /* ── NEWS FEED ── */
+    .news-section { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .news-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 40px;
+    }
+    .news-live {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--green);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .news-live .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green); animation: blink 1.5s ease infinite;
+    }
+    .news-ticker {
+      overflow: hidden; position: relative;
+    }
+    .news-track {
+      display: flex; gap: 16px;
+      animation: ticker 60s linear infinite;
+      width: max-content;
+    }
+    .news-track:hover { animation-play-state: paused; }
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .news-card {
+      width: 340px; flex-shrink: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 22px;
+      transition: border-color .2s;
+    }
+    .news-card:hover { border-color: var(--border2); }
+    .news-cat {
+      font-size: 10px; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase; letter-spacing: .08em;
+      padding: 3px 8px; border-radius: 3px;
+      display: inline-block; margin-bottom: 10px;
+    }
+    .cat-ransomware { background: rgba(239,68,68,.15); color: #fca5a5; }
+    .cat-phishing   { background: rgba(245,158,11,.15); color: #fcd34d; }
+    .cat-fuite      { background: rgba(139,92,246,.15); color: #c4b5fd; }
+    .cat-ia         { background: rgba(6,182,212,.15);  color: #67e8f9; }
+    .cat-regl       { background: rgba(16,185,129,.15); color: #6ee7b7; }
+    .cat-vol        { background: rgba(249,115,22,.15); color: #fdba74; }
+    .news-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; line-height: 1.4; }
+    .news-resume { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+    .news-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .impact-badge {
+      padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 700;
+    }
+    .impact-eleve  { background: rgba(239,68,68,.2); color: var(--red); }
+    .impact-moyen  { background: rgba(245,158,11,.2); color: var(--orange); }
+    .impact-faible { background: rgba(16,185,129,.2); color: var(--green); }
+
+    /* ── CTA FINALE ── */
+    .cta-section { text-align: center; padding: 96px 24px; }
+    .cta-box {
+      max-width: 640px; margin: 0 auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 56px 40px;
+      position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+    }
+    .cta-box h2 { font-size: 32px; font-weight: 700; margin-bottom: 12px; }
+    .cta-box p { color: var(--muted); margin-bottom: 32px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer .logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px; color: var(--muted);
+    }
+    footer .logo span { color: var(--accent); }
+    footer p { font-size: 12px; color: var(--muted); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown {
+      from { opacity:0; transform:translateY(-16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .stats-strip { grid-template-columns: repeat(2,1fr); }
+      .modules-grid { grid-template-columns: 1fr; }
+      .consequences-grid { grid-template-columns: 1fr; }
+      .case-item { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">
+    <span class="shield">🛡</span>
+    Shield<span>PME</span>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('auth.login') }}" class="btn-nav btn-ghost">Se connecter</a>
+    <a href="{{ url_for('auth.register') }}" class="btn-nav btn-primary">Commencer gratuitement</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Plateforme active · PME canadiennes protégées
+  </div>
+  <h1>
+    Protégez votre PME
+    <span class="line2">contre les cyberattaques</span>
+  </h1>
+  <p class="hero-sub">
+    ShieldPME est la seule plateforme de cybersécurité conçue
+    spécifiquement pour les petites et moyennes entreprises canadiennes.
+    Accessible, intelligente, conforme PIPEDA et Loi 25.
+  </p>
+  <div class="hero-cta">
+    <a href="{{ url_for('auth.register') }}" class="btn-cta btn-cta-primary">
+      Démarrer l'audit gratuit →
+    </a>
+    <a href="#modules" class="btn-cta btn-cta-secondary">
+      Voir les fonctionnalités
+    </a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <span class="stat-num">72%</span>
+    <span class="stat-label">des PME canadiennes attaquées en 2024</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">160K$</span>
+    <span class="stat-label">rançon moyenne payée par les PME</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">60%</span>
+    <span class="stat-label">des attaques commencent par un phishing</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">43%</span>
+    <span class="stat-label">des cyberattaques ciblent les PME</span>
+  </div>
+</div>
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="container">
+    <div class="section-tag">Fonctionnalités</div>
+    <h2 class="section-title">6 modules pour une sécurité complète</h2>
+    <p class="section-sub">Chaque module répond à un besoin précis de cybersécurité pour votre entreprise.</p>
+
+    <div class="modules-grid reveal">
+      <div class="module-tile" style="--tile-color:#3b82f6">
+        <div class="tile-icon">✓</div>
+        <div class="tile-num">Module 01</div>
+        <div class="tile-title">Audit de sécurité IA</div>
+        <div class="tile-desc">Questionnaire de 10 questions analysé par intelligence artificielle. Score sur 100, risques priorisés, plan d'action concret et rapport PDF envoyé par email.</div>
+        <span class="tile-tag">Claude AI</span>
+      </div>
+      <div class="module-tile" style="--tile-color:#f59e0b">
+        <div class="tile-icon">⚠</div>
+        <div class="tile-num">Module 02</div>
+        <div class="tile-title">Simulation phishing</div>
+        <div class="tile-desc">Testez la vigilance de vos employés avec de faux emails de phishing. Mesurez le taux de clic et formez automatiquement les employés vulnérables.</div>
+        <span class="tile-tag">Formation intégrée</span>
+      </div>
+      <div class="module-tile" style="--tile-color:#ef4444">
+        <div class="tile-icon">◎</div>
+        <div class="tile-num">Module 03</div>
+        <div class="tile-title">Moniteur de fuites</div>
+        <div class="tile-desc">Vérifiez si les emails de vos employés ont été compromis dans des bases de données piratées. Alertes en temps réel via HaveIBeenPwned.</div>
+        <span class="tile-tag">Temps réel</span>
+      </div>
+      <div class="module-tile" style="--tile-color:#8b5cf6">
+        <div class="tile-icon">§</div>
+        <div class="tile-num">Module 04</div>
+        <div class="tile-title">Conformité PIPEDA / Loi 25</div>
+        <div class="tile-desc">Évaluez votre conformité aux lois canadiennes sur la protection des données personnelles. Plan de remédiation et rapport de conformité générés automatiquement.</div>
+        <span class="tile-tag">Légal canadien</span>
+      </div>
+      <div class="module-tile" style="--tile-color:#06b6d4">
+        <div class="tile-icon">≡</div>
+        <div class="tile-num">Module 05</div>
+        <div class="tile-title">Analyse de logs IA</div>
+        <div class="tile-desc">Collez vos logs réseau ou système. L'IA les traduit en langage simple en quelques secondes et identifie les activités suspectes.</div>
+        <span class="tile-tag">Claude AI</span>
+      </div>
+      <div class="module-tile" style="--tile-color:#10b981">
+        <div class="tile-icon">☰</div>
+        <div class="tile-num">Module 06</div>
+        <div class="tile-title">Générateur de politiques</div>
+        <div class="tile-desc">Créez des politiques de sécurité, de confidentialité et de gestion des incidents personnalisées selon votre secteur. Document prêt à imprimer et signer.</div>
+        <span class="tile-tag">Prêt à signer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSÉQUENCES -->
+<section style="background: var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div class="section-tag">Pourquoi agir maintenant</div>
+    <h2 class="section-title">Négliger la sécurité peut<br>détruire votre PME</h2>
+    <p class="section-sub">Les conséquences d'une cyberattaque vont bien au-delà de la perte de données.</p>
+
+    <div class="consequences-grid reveal">
+      <div class="consequence-card">
+        <div class="conseq-icon" style="background:rgba(239,68,68,.1)">💸</div>
+        <div>
+          <div class="conseq-title">Perte financière directe</div>
+          <div class="conseq-desc">Une rançon moyenne de 160 652$ CAD, des frais de récupération, la perte de revenus pendant l'interruption des opérations et les frais légaux. 67% des PME attaquées ont payé une rançon.</div>
+          <span class="conseq-stat" style="background:rgba(239,68,68,.1);color:#fca5a5">Coût moyen : 160 000$ CAD</span>
+        </div>
+      </div>
+      <div class="consequence-card">
+        <div class="conseq-icon" style="background:rgba(245,158,11,.1)">📉</div>
+        <div>
+          <div class="conseq-title">Atteinte à la réputation</div>
+          <div class="conseq-desc">28% des organisations citent les dommages à la réputation comme impact principal. La perte de confiance des clients est souvent irréversible pour une PME locale.</div>
+          <span class="conseq-stat" style="background:rgba(245,158,11,.1);color:#fcd34d">28% perdent des clients définitivement</span>
+        </div>
+      </div>
+      <div class="consequence-card">
+        <div class="conseq-icon" style="background:rgba(139,92,246,.1)">⚖️</div>
+        <div>
+          <div class="conseq-title">Amendes réglementaires</div>
+          <div class="conseq-desc">La Loi 25 au Québec et le PIPEDA fédéral imposent des amendes sévères en cas de non-conformité. Le non-signalement d'une brèche peut coûter jusqu'à 25 millions de dollars.</div>
+          <span class="conseq-stat" style="background:rgba(139,92,246,.1);color:#c4b5fd">Jusqu'à 25M$ d'amende</span>
+        </div>
+      </div>
+      <div class="consequence-card">
+        <div class="conseq-icon" style="background:rgba(6,182,212,.1)">🔒</div>
+        <div>
+          <div class="conseq-title">Paralysie opérationnelle</div>
+          <div class="conseq-desc">Un rançongiciel peut bloquer l'accès à tous vos fichiers pendant des semaines. 72% des organisations mettent moins d'un mois à récupérer, mais 28% mettent plusieurs mois.</div>
+          <span class="conseq-stat" style="background:rgba(6,182,212,.1);color:#67e8f9">Jusqu'à plusieurs mois d'arrêt</span>
+        </div>
+      </div>
+      <div class="consequence-card">
+        <div class="conseq-icon" style="background:rgba(16,185,129,.1)">👥</div>
+        <div>
+          <div class="conseq-title">Perte de données clients</div>
+          <div class="conseq-desc">73% des victimes de rançongiciels voient leurs données exfiltrées avant chiffrement. Vous êtes responsable légalement des données de vos clients et fournisseurs.</div>
+          <span class="conseq-stat" style="background:rgba(16,185,129,.1);color:#6ee7b7">73% perdent les données clients</span>
+        </div>
+      </div>
+      <div class="consequence-card">
+        <div class="conseq-icon" style="background:rgba(249,115,22,.1)">🏢</div>
+        <div>
+          <div class="conseq-title">Fermeture de l'entreprise</div>
+          <div class="conseq-desc">78% des PME attaquées craignent qu'une violation ne les mette en faillite. Pour les plus petites structures, l'accumulation des pertes peut rendre la reprise impossible.</div>
+          <span class="conseq-stat" style="background:rgba(249,115,22,.1);color:#fdba74">78% risquent la faillite</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAS RÉELS -->
+<section>
+  <div class="container">
+    <div class="section-tag">Cas documentés</div>
+    <h2 class="section-title">Attaques réelles contre<br>des organisations canadiennes</h2>
+    <p class="section-sub">Ces incidents se sont produits. Ils auraient pu être évités.</p>
+
+    <div class="cases-list reveal">
+      <div class="case-item">
+        <span class="case-year">2023</span>
+        <div>
+          <div class="case-company">Indigo Books & Music (Toronto)</div>
+          <div class="case-desc">Attaque par le groupe LockBit — données personnelles de milliers d'employés volées. L'entreprise a refusé de payer. Les données ont été publiées en ligne. Services en ligne paralysés pendant des semaines.</div>
+        </div>
+        <span class="case-amount">Non divulgué</span>
+      </div>
+      <div class="case-item">
+        <span class="case-year">2023</span>
+        <div>
+          <div class="case-company">Empire Co. / IGA Canada (Halifax)</div>
+          <div class="case-desc">Cyberattaque paralysant les systèmes informatiques de la société mère de IGA, Sobeys et FreshCo. Les pharmacies ont dû fonctionner manuellement pendant plusieurs jours.</div>
+        </div>
+        <span class="case-amount">~25M$ CAD</span>
+      </div>
+      <div class="case-item">
+        <span class="case-year">2024</span>
+        <div>
+          <div class="case-company">Bibliothèque publique de Toronto</div>
+          <div class="case-desc">Attaque rançongiciel — 300 000 dossiers d'abonnés compromis incluant noms, adresses et numéros de carte. Services numériques hors ligne pendant plusieurs semaines.</div>
+        </div>
+        <span class="case-amount">300 000 victimes</span>
+      </div>
+      <div class="case-item">
+        <span class="case-year">2024</span>
+        <div>
+          <div class="case-company">Gouvernement de la Colombie-Britannique</div>
+          <div class="case-desc">Cyberattaque présumément commanditée par un État sur 22 boîtes de courriel gouvernementales. Informations sensibles de fonctionnaires potentiellement compromises.</div>
+        </div>
+        <span class="case-amount">19 personnes affectées</span>
+      </div>
+      <div class="case-item">
+        <span class="case-year">2024</span>
+        <div>
+          <div class="case-company">PME de Vancouver (secteur services financiers)</div>
+          <div class="case-desc">Un cadre a cliqué sur un lien de phishing imitant un courriel de fournisseur. Les hackers ont détourné les fonds vers des comptes offshore. Aucune récupération possible.</div>
+        </div>
+        <span class="case-amount">500 000$ perdus</span>
+      </div>
+      <div class="case-item">
+        <span class="case-year">2024</span>
+        <div>
+          <div class="case-company">4 établissements scolaires du Québec</div>
+          <div class="case-desc">Attaque coordonnée contre quatre établissements d'enseignement québécois. Données d'étudiants et d'enseignants compromises. Opérations perturbées en début d'année scolaire.</div>
+        </div>
+        <span class="case-amount">Données élèves volées</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS FEED -->
+<section class="news-section">
+  <div class="container">
+    <div class="news-header">
+      <div>
+        <div class="section-tag">Actualités cybersécurité</div>
+        <h2 class="section-title" style="font-size:32px;margin-bottom:0">Fil d'informations en direct</h2>
+      </div>
+      <div class="news-live">
+        <span class="dot"></span>
+        Mis à jour toutes les 48h
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="news-ticker">
+    <div class="news-track" id="newsTrack">
+      {% set all_news = news + news %}
+      {% for item in all_news %}
+      <div class="news-card">
+        {% set cat = item.categorie | lower %}
+        {% if 'ransomware' in cat %}
+          <span class="news-cat cat-ransomware">Ransomware</span>
+        {% elif 'phishing' in cat %}
+          <span class="news-cat cat-phishing">Phishing</span>
+        {% elif 'fuite' in cat %}
+          <span class="news-cat cat-fuite">Fuite de données</span>
+        {% elif 'ia' in cat %}
+          <span class="news-cat cat-ia">IA malveillante</span>
+        {% elif 'réglementation' in cat or 'reglementation' in cat %}
+          <span class="news-cat cat-regl">Réglementation</span>
+        {% else %}
+          <span class="news-cat cat-vol">Vol d'identité</span>
+        {% endif %}
+        <div class="news-title">{{ item.titre }}</div>
+        <div class="news-resume">{{ item.resume }}</div>
+        <div class="news-footer">
+          <span>{{ item.source }}</span>
+          <span class="impact-badge impact-{{ item.impact | lower | replace('é','e') }}">
+            {{ item.impact }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINALE -->
+<section class="cta-section">
+  <div class="cta-box">
+    <div style="font-size:48px;margin-bottom:16px">🛡</div>
+    <h2>Protégez votre PME<br>dès aujourd'hui</h2>
+    <p>Inscription gratuite. Votre premier audit est disponible immédiatement.<br>Pas besoin de carte de crédit pour commencer.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn-cta btn-cta-primary" style="font-size:16px;padding:14px 32px">
+      Créer mon compte gratuit →
+    </a>
+    <div style="margin-top:20px;font-size:12px;color:var(--muted)">
+      Conforme PIPEDA · Loi 25 Québec · Données hébergées au Canada
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">🛡 Shield<span>PME</span></div>
+  <p>© 2026 ShieldPME · Cybersécurité pour les PME canadiennes · Conforme PIPEDA & Loi 25</p>
+  <div style="display:flex;gap:16px">
+    <a href="{{ url_for('auth.login') }}" style="font-size:13px;color:var(--muted);text-decoration:none">Connexion</a>
+    <a href="{{ url_for('auth.register') }}" style="font-size:13px;color:var(--accent2);text-decoration:none">Inscription</a>
+  </div>
+</footer>
+
+<script>
+// Reveal on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Pause ticker on hover
+const track = document.getElementById('newsTrack');
+if (track) {
+  track.parentElement.addEventListener('mouseenter', () => {
+    track.style.animationPlayState = 'paused';
+  });
+  track.parentElement.addEventListener('mouseleave', () => {
+    track.style.animationPlayState = 'running';
+  });
+}
+</script>
+</body>
+</html>

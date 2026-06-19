@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}Aide & FAQ — ShieldPME{% endblock %}
+{% block content %}
+<style>
+.faq-section{margin-bottom:32px}
+.faq-section h2{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.faq-q{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.faq-q:hover{background:var(--surface2)}
+.faq-q .arrow{transition:transform .25s;font-size:10px;color:var(--muted)}
+.faq-a{display:none;padding:0 18px 16px;font-size:13px;color:var(--muted);line-height:1.7;border-top:1px solid var(--border)}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .arrow{transform:rotate(180deg)}
+.tip-box{background:rgba(68,147,248,.08);border:1px solid rgba(68,147,248,.2);border-radius:6px;padding:12px 16px;margin-top:8px;font-size:12px;color:var(--accent2)}
+.warn-box{background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.2);border-radius:6px;padding:12px 16px;margin-top:8px;font-size:12px;color:#fca5a5}
+.glossaire-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.glossaire-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px}
+.glossaire-term{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px}
+.glossaire-def{font-size:11px;color:var(--muted);line-height:1.5}
+</style>
+
+<div class="topbar">
+  <div class="page-title">Aide & FAQ<small>Questions fréquentes et guide d'utilisation</small></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:start">
+<div>
+
+<!-- MODULE 1 -->
+<div class="faq-section">
+  <h2>Module 1 — Audit de sécurité</h2>
+  {% for q, a in [
+    ("À quelle fréquence faire un audit ?", "Idéalement une fois par mois ou après tout changement important dans votre infrastructure (nouveau logiciel, nouvel employé, déménagement). Un audit annuel est le minimum absolu."),
+    ("Que signifie un score de 0 à 100 ?", "100 = sécurité parfaite. En dessous de 50, votre entreprise est vulnérable. En dessous de 30, le risque d'attaque réussie est élevé. L'objectif est d'atteindre 70+ en commençant par les risques critiques."),
+    ("L'IA a-t-elle accès à mes vraies données ?", "Non. L'IA (Claude d'Anthropic) reçoit uniquement vos réponses oui/non au questionnaire et le nom de votre secteur. Aucune donnée confidentielle n'est envoyée."),
+  ] %}
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggle(this)">{{ q }}<span class="arrow">▼</span></div>
+    <div class="faq-a">{{ a }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- MODULE 2 -->
+<div class="faq-section">
+  <h2>Module 2 — Simulation phishing</h2>
+  {% for q, a in [
+    ("Les vrais emails sont-ils envoyés à mes employés ?", "En mode simulation (sans SendGrid configuré), aucun email réel n'est envoyé. Les résultats sont simulés statistiquement. Pour envoyer de vrais emails, configurez SendGrid dans votre .env."),
+    ("Pourquoi le consentement est-il obligatoire ?", "Au Canada, envoyer des emails de phishing sans autorisation explicite peut être illégal sous la LCAP (Loi canadienne anti-pourriel). Le formulaire de consentement vous protège légalement."),
+    ("Qu'est-ce qu'un bon taux de clic ?", "Moins de 5% est excellent. Entre 5% et 20% est normal pour une équipe non formée. Au-dessus de 30%, une formation urgente s'impose. La moyenne mondiale est d'environ 25%."),
+  ] %}
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggle(this)">{{ q }}<span class="arrow">▼</span></div>
+    <div class="faq-a">{{ a }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- MODULE 3 -->
+<div class="faq-section">
+  <h2>Module 3 — Moniteur de fuites</h2>
+  {% for q, a in [
+    ("Qu'est-ce qu'une fuite de données ?", "C'est quand une base de données d'un service en ligne est piratée et que les emails et mots de passe des utilisateurs sont rendus publics. Si votre employé utilisait le même mot de passe ailleurs, son compte professionnel est en danger."),
+    ("Que faire si une fuite est détectée ?", "1) Changer immédiatement le mot de passe du compte compromis. 2) Activer la double authentification (2FA). 3) Vérifier si le même mot de passe était utilisé sur d'autres services. 4) Informer l'employé concerné."),
+    ("La clé HIBP est-elle obligatoire ?", "Non. En mode démo (sans clé), seuls les emails contenant 'test' ou 'demo' retournent des résultats simulés. Pour de vraies vérifications, obtenez une clé sur haveibeenpwned.com/API/Key (~3,50$ US/mois)."),
+  ] %}
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggle(this)">{{ q }}<span class="arrow">▼</span></div>
+    <div class="faq-a">{{ a }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- MODULE 4 -->
+<div class="faq-section">
+  <h2>Module 4 — Conformité PIPEDA / Loi 25</h2>
+  {% for q, a in [
+    ("Quelle est la différence entre PIPEDA et Loi 25 ?", "PIPEDA est la loi fédérale canadienne. La Loi 25 est la loi québécoise, plus récente (2022) et plus stricte. Si vous opérez au Québec, vous devez respecter les deux. ShieldPME vérifie les deux simultanément."),
+    ("Quelles sont les amendes en cas de non-conformité ?", "PIPEDA : jusqu'à 100 000$ par infraction. Loi 25 : jusqu'à 25 millions de dollars ou 4% du chiffre d'affaires mondial. Le non-signalement d'une brèche est sanctionné séparément."),
+    ("Qui doit désigner un responsable de la protection ?", "Toute organisation qui collecte des données personnelles, quelle que soit sa taille. Ce peut être le propriétaire lui-même pour une petite PME. Son nom doit être accessible publiquement."),
+  ] %}
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggle(this)">{{ q }}<span class="arrow">▼</span></div>
+    <div class="faq-a">{{ a }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- MODULE 5 & 6 -->
+<div class="faq-section">
+  <h2>Modules 5 & 6 — Logs et Politiques</h2>
+  {% for q, a in [
+    ("Où trouver mes logs réseau ?", "Windows : Observateur d'événements (Event Viewer) → Journaux Windows. Routeur : interface admin (souvent 192.168.1.1) → Logs. Pare-feu : interface de gestion → Journaux. Copiez-collez directement le texte brut."),
+    ("Les politiques générées sont-elles légalement valides ?", "Oui, mais elles doivent être relues par un avocat avant utilisation officielle. ShieldPME génère un document de base solide et conforme aux lois canadiennes, mais chaque entreprise a des particularités que l'IA peut ne pas connaître."),
+  ] %}
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggle(this)">{{ q }}<span class="arrow">▼</span></div>
+    <div class="faq-a">{{ a }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- SCORE DE RISQUE -->
+<div class="faq-section">
+  <h2>Score de risque global</h2>
+  {% for q, a in [
+    ("Comment est calculé le score de risque ?", "Le score combine 4 éléments : votre dernier audit (40%), vos fuites détectées (25%), le taux de clic phishing de vos employés (20%), et votre niveau de conformité (15%). Un score de 0 = très sûr, 100 = très risqué."),
+    ("Mon score de risque est élevé, par où commencer ?", "Regardez les composantes affichées sur votre tableau de bord. Commencez par celle qui contribue le plus. En général : faites un audit si vous n'en avez pas fait, changez les mots de passe des fuites détectées, puis formez vos employés au phishing."),
+  ] %}
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggle(this)">{{ q }}<span class="arrow">▼</span></div>
+    <div class="faq-a">{{ a }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- GLOSSAIRE -->
+<div class="faq-section">
+  <h2>Glossaire cybersécurité</h2>
+  <div class="glossaire-grid">
+    {% for terme, def in [
+      ("Rançongiciel (Ransomware)", "Logiciel malveillant qui chiffre tous vos fichiers et exige une rançon pour les récupérer. La prévention passe par les sauvegardes et les mises à jour."),
+      ("Phishing (Hameçonnage)", "Email frauduleux imitant une organisation légitime pour voler des identifiants ou installer un virus. Cause 91% des cyberattaques."),
+      ("2FA (Double authentification)", "Méthode de sécurité qui demande un code SMS ou une application en plus du mot de passe. Bloque 99% des accès non autorisés."),
+      ("PIPEDA", "Loi sur la protection des renseignements personnels et les documents électroniques. Loi fédérale canadienne en vigueur depuis 2001."),
+      ("Loi 25", "Loi québécoise modernisant la protection des renseignements personnels, en vigueur depuis 2022. Plus stricte que PIPEDA."),
+      ("Fuite de données", "Exposition non autorisée de données personnelles suite à un piratage d'une base de données d'un service en ligne."),
+      ("Gestionnaire de mots de passe", "Logiciel qui crée et stocke des mots de passe uniques et complexes pour chaque service. Ex: Bitwarden (gratuit), 1Password."),
+      ("VPN", "Réseau privé virtuel qui chiffre votre connexion internet. Essentiel pour le télétravail sur des réseaux WiFi publics ou non sécurisés."),
+    ] %}
+    <div class="glossaire-item">
+      <div class="glossaire-term">{{ terme }}</div>
+      <div class="glossaire-def">{{ def }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+</div><!-- fin colonne principale -->
+
+<!-- Sidebar aide rapide -->
+<div>
+  <div class="card mb-3">
+    <div class="card-title mb-2">🚀 Démarrage rapide</div>
+    <div class="text-small" style="line-height:2">
+      <div>1. Faire un <a href="{{ url_for('audit.index') }}" style="color:var(--accent)">audit sécurité</a></div>
+      <div>2. Vérifier les <a href="{{ url_for('leaks.index') }}" style="color:var(--accent)">fuites d'emails</a></div>
+      <div>3. Évaluer la <a href="{{ url_for('compliance.index') }}" style="color:var(--accent)">conformité</a></div>
+      <div>4. Générer une <a href="{{ url_for('policy.index') }}" style="color:var(--accent)">politique</a></div>
+      <div>5. Simuler un <a href="{{ url_for('phishing.index') }}" style="color:var(--accent)">phishing</a></div>
+    </div>
+  </div>
+  <div class="card mb-3">
+    <div class="card-title mb-2">📞 Ressources canadiennes</div>
+    <div class="text-small" style="line-height:1.8;color:var(--muted)">
+      <div><strong style="color:var(--text)">Centre canadien cybersécurité</strong></div>
+      <div>cyber.gc.ca</div>
+      <div class="mt-2"><strong style="color:var(--text)">CIRA Cybersécurité</strong></div>
+      <div>cira.ca/cybersecurity</div>
+      <div class="mt-2"><strong style="color:var(--text)">Commission accès info QC</strong></div>
+      <div>cai.gouv.qc.ca</div>
+      <div class="mt-2"><strong style="color:var(--text)">Commissariat vie privée CA</strong></div>
+      <div>priv.gc.ca</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title mb-2">⬇️ Vos exports</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <a href="{{ url_for('export.pdf_global') }}"   class="btn btn-primary btn-sm">📄 Rapport PDF global</a>
+      <a href="{{ url_for('export.csv_audits') }}"   class="btn btn-secondary btn-sm">↓ CSV Audits</a>
+      <a href="{{ url_for('export.csv_fuites') }}"   class="btn btn-secondary btn-sm">↓ CSV Fuites</a>
+      <a href="{{ url_for('export.csv_phishing') }}" class="btn btn-secondary btn-sm">↓ CSV Phishing</a>
+      <a href="{{ url_for('export.csv_global') }}"   class="btn btn-secondary btn-sm">↓ CSV Complet</a>
+    </div>
+  </div>
+</div>
+
+</div><!-- fin grid -->
+
+<script>
+function toggle(el) {
+  const item = el.closest('.faq-item');
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+</script>
+{% endblock %}

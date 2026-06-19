@@ -1,0 +1,88 @@
+{% extends 'admin_base.html' %}
+{% block title %}Entreprises — Admin ShieldPME{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div class="page-title">
+    Toutes les entreprises
+    <small>{{ data|length }} entreprise(s) inscrite(s)</small>
+  </div>
+</div>
+
+<!-- Recherche -->
+<div class="card mb-3">
+  <form method="GET" action="{{ url_for('admin.entreprises') }}">
+    <div style="display:flex;gap:10px;align-items:center">
+      <input type="text" name="q" value="{{ search }}"
+             placeholder="Rechercher par nom, email ou secteur..."
+             style="flex:1">
+      <button type="submit" class="btn btn-primary">Rechercher</button>
+      {% if search %}
+        <a href="{{ url_for('admin.entreprises') }}" class="btn btn-secondary">Réinitialiser</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Entreprise</th>
+        <th>Email</th>
+        <th>Secteur</th>
+        <th>Employés</th>
+        <th>Score</th>
+        <th>Audits</th>
+        <th>Fuites</th>
+        <th>Statut</th>
+        <th>Inscription</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in data %}
+      {% set c = d.company %}
+      <tr>
+        <td class="fw-600">{{ c.name }}</td>
+        <td class="mono text-small">{{ c.email }}</td>
+        <td class="text-small">{{ c.sector or '—' }}</td>
+        <td class="text-small mono">{{ c.employees or '—' }}</td>
+        <td>
+          {% if d.last_score is not none %}
+            <span class="mono fw-600"
+              style="color:{% if d.last_score>=70 %}var(--success){% elif d.last_score>=40 %}var(--warn){% else %}var(--danger){% endif %}">
+              {{ d.last_score }}/100
+            </span>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+        <td class="text-small mono">{{ d.nb_audits }}</td>
+        <td>
+          {% if d.nb_fuites > 0 %}
+            <span class="tag tag-haute">{{ d.nb_fuites }}</span>
+          {% else %}
+            <span class="text-muted mono">0</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if c.is_active_acc %}
+            <span class="tag tag-info">Actif</span>
+          {% else %}
+            <span class="tag tag-critique">Suspendu</span>
+          {% endif %}
+        </td>
+        <td class="text-small text-muted">{{ c.created_at| mtl('%d/%m/%Y') }}</td>
+        <td>
+          <a href="{{ url_for('admin.fiche_entreprise', company_id=c.id) }}"
+             class="btn btn-secondary btn-sm">Voir</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="text-muted text-center" style="padding:24px">Aucune entreprise trouvée.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

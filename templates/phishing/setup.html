@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Simulation Phishing — ShieldPME{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div class="page-title">
+    Simulation de phishing
+    <small>Testez la vigilance de vos employés</small>
+  </div>
+</div>
+
+<!-- Avertissement légal -->
+<div class="alert alert-warning" style="border-left-width:4px;margin-bottom:20px">
+  <strong>⚠ Obligation légale :</strong> Envoyer des emails de phishing sans consentement est illégal au Canada.
+  Vous devez avoir l'autorisation explicite de votre direction avant de procéder.
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+
+  <!-- Formulaire -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Configurer une simulation</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('phishing.creer') }}">
+      <div class="form-group">
+        <label>Nom de la campagne</label>
+        <input type="text" name="nom_campagne" placeholder="Test phishing — Mai 2026">
+      </div>
+
+      <div class="form-group">
+        <label>Modèle d'email</label>
+        <select name="template">
+          {% for key, tpl in templates.items() %}
+          <option value="{{ key }}">{{ tpl.nom }} — {{ tpl.sujet[:60] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Emails des employés (un par ligne)</label>
+        <textarea name="emails_employes" rows="4"
+          placeholder="employe1@entreprise.ca&#10;employe2@entreprise.ca"></textarea>
+        <div class="text-small text-muted mt-1">Note : en mode simulation, les vrais emails ne sont pas envoyés.</div>
+      </div>
+
+      <hr>
+      <div class="card-title mb-3">Consentement légal obligatoire</div>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" name="consent_checkbox" required>
+          <span>Je certifie avoir l'autorisation explicite de mes employés et de la direction
+          pour effectuer cette simulation de phishing dans un but de formation.</span>
+        </label>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Votre nom complet</label>
+          <input type="text" name="consent_name" placeholder="Jean Tremblay" required>
+        </div>
+        <div class="form-group">
+          <label>Votre rôle</label>
+          <input type="text" name="consent_role" placeholder="Directeur général" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary mt-2">
+        Lancer la simulation →
+      </button>
+    </form>
+  </div>
+
+  <!-- Campagnes précédentes -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Campagnes passées</span>
+    </div>
+    {% if campaigns %}
+      {% for c in campaigns %}
+      <div class="mb-3">
+        <div class="fw-600 text-small">{{ c.name }}</div>
+        <div class="text-small text-muted mono">
+          {{ c.clicked_count }}/{{ c.sent_count }} clics
+          ({{ ((c.clicked_count / c.sent_count * 100) if c.sent_count else 0) | round(0) | int }}%)
+        </div>
+        <a href="{{ url_for('phishing.resultats', campaign_id=c.id) }}"
+           class="btn btn-secondary btn-sm mt-1">Rapport</a>
+      </div>
+      {% if not loop.last %}<hr>{% endif %}
+      {% endfor %}
+    {% else %}
+      <p class="text-small text-muted">Aucune campagne.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

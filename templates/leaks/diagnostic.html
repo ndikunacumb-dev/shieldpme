@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block title %}Diagnostic HIBP — ShieldPME{% endblock %}
+{% block content %}
+<style>
+.diag-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.diag-header{padding:16px 20px;border-bottom:1px solid var(--border)}
+.diag-body{padding:20px}
+.diag-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.diag-row:last-child{border-bottom:none}
+.diag-label{font-size:13px;color:var(--muted)}
+.diag-val{font-size:13px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.status-ok{color:var(--success,#3fb950)}
+.status-err{color:var(--danger,#f85149)}
+.status-warn{color:var(--warn,#d29922)}
+
+.result-box{border-radius:8px;padding:20px;margin-bottom:16px;border:1px solid}
+.result-ok  {background:rgba(63,185,80,.08);border-color:rgba(63,185,80,.3)}
+.result-err {background:rgba(248,81,73,.08);border-color:rgba(248,81,73,.3)}
+.result-warn{background:rgba(210,153,34,.08);border-color:rgba(210,153,34,.3)}
+
+.step{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+.step-content{flex:1}
+.step-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.code-inline{background:var(--surface2);border:1px solid var(--border);padding:2px 6px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent2)}
+</style>
+
+<div class="topbar">
+  <div class="page-title">
+    Diagnostic de connexion HIBP
+    <small>Vérification de votre clé API HaveIBeenPwned</small>
+  </div>
+  <a href="{{ url_for('leaks.index') }}" class="btn btn-secondary btn-sm">← Retour</a>
+</div>
+
+<!-- Résultat global -->
+{% if d.statut_final == 'ok' %}
+<div class="result-box result-ok">
+  <div style="font-size:18px;font-weight:700;color:var(--success,#3fb950);margin-bottom:6px">
+    ✅ Connexion HIBP fonctionnelle
+  </div>
+  <div style="font-size:13px;color:var(--muted)">{{ d.message }}</div>
+</div>
+
+{% elif d.statut_final == 'invalid_key' %}
+<div class="result-box result-err">
+  <div style="font-size:18px;font-weight:700;color:var(--danger,#f85149);margin-bottom:6px">
+    ❌ Clé API invalide
+  </div>
+  <div style="font-size:13px;color:var(--muted)">{{ d.message }}</div>
+</div>
+
+{% elif d.statut_final == 'no_key' %}
+<div class="result-box result-warn">
+  <div style="font-size:18px;font-weight:700;color:var(--warn,#d29922);margin-bottom:6px">
+    ⚠️ Clé API manquante
+  </div>
+  <div style="font-size:13px;color:var(--muted)">{{ d.message }}</div>
+</div>
+
+{% elif d.statut_final == 'rate_limit' %}
+<div class="result-box result-warn">
+  <div style="font-size:18px;font-weight:700;color:var(--warn,#d29922);margin-bottom:6px">
+    ⏱ Trop de requêtes
+  </div>
+  <div style="font-size:13px;color:var(--muted)">{{ d.message }}</div>
+</div>
+
+{% else %}
+<div class="result-box result-err">
+  <div style="font-size:18px;font-weight:700;color:var(--danger,#f85149);margin-bottom:6px">
+    ❌ Erreur de connexion
+  </div>
+  <div style="font-size:13px;color:var(--muted)">{{ d.message }}</div>
+</div>
+{% endif %}
+
+<!-- Détails techniques -->
+<div class="diag-card">
+  <div class="diag-header">
+    <span class="card-title">Détails techniques</span>
+  </div>
+  <div class="diag-body">
+    <div class="diag-row">
+      <span class="diag-label">Clé présente dans .env</span>
+      <span class="diag-val {% if d.cle_presente %}status-ok{% else %}status-err{% endif %}">
+        {% if d.cle_presente %}Oui ({{ d.cle_longueur }} caractères){% else %}Non{% endif %}
+      </span>
+    </div>
+    {% if d.cle_presente %}
+    <div class="diag-row">
+      <span class="diag-label">Aperçu de la clé</span>
+      <span class="diag-val">{{ d.cle_apercu }}</span>
+    </div>
+    {% endif %}
+    <div class="diag-row">
+      <span class="diag-label">API HIBP accessible</span>
+      <span class="diag-val {% if d.api_accessible %}status-ok{% else %}status-err{% endif %}">
+        {% if d.api_accessible %}Oui{% else %}Non{% endif %}
+      </span>
+    </div>
+    <div class="diag-row">
+      <span class="diag-label">Clé valide</span>
+      <span class="diag-val {% if d.cle_valide %}status-ok{% else %}status-err{% endif %}">
+        {% if d.cle_valide %}Oui{% else %}Non{% endif %}
+      </span>
+    </div>
+    {% if d.code_erreur %}
+    <div class="diag-row">
+      <span class="diag-label">Code d'erreur HTTP</span>
+      <span class="diag-val status-err">{{ d.code_erreur }}</span>
+    </div>
+    {% endif %}
+    {% if d.test_fuite %}
+    <div class="diag-row">
+      <span class="diag-label">Test email avec fuites</span>
+      <span class="diag-val status-ok">{{ d.test_fuite }}</span>
+    </div>
+    {% endif %}
+    {% if d.test_propre %}
+    <div class="diag-row">
+      <span class="diag-label">Test email propre</span>
+      <span class="diag-val status-ok">{{ d.test_propre }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Solutions selon le problème -->
+{% if d.statut_final != 'ok' %}
+<div class="diag-card">
+  <div class="diag-header">
+    <span class="card-title">Comment corriger</span>
+  </div>
+  <div class="diag-body">
+
+    {% if d.statut_final == 'no_key' %}
+    <div class="step">
+      <div class="step-num" style="background:rgba(68,147,248,.2);color:var(--accent)">1</div>
+      <div class="step-content">
+        <div class="step-title">Obtenir votre clé</div>
+        <div class="step-desc">Allez sur <strong>haveibeenpwned.com/API/Key</strong> et connectez-vous avec l'email utilisé lors de votre souscription.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(68,147,248,.2);color:var(--accent)">2</div>
+      <div class="step-content">
+        <div class="step-title">Ouvrir le fichier .env</div>
+        <div class="step-desc">Dans VS Code, ouvrez le fichier <span class="code-inline">.env</span> à la racine du projet.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(68,147,248,.2);color:var(--accent)">3</div>
+      <div class="step-content">
+        <div class="step-title">Ajouter la ligne</div>
+        <div class="step-desc">Ajoutez ou modifiez cette ligne :<br>
+          <span class="code-inline">HIBP_API_KEY=votre_cle_ici</span><br>
+          <strong>Sans guillemets, sans espace autour du =</strong>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(68,147,248,.2);color:var(--accent)">4</div>
+      <div class="step-content">
+        <div class="step-title">Redémarrer l'application</div>
+        <div class="step-desc">Arrêtez avec <span class="code-inline">Ctrl+C</span> dans le terminal, puis relancez avec <span class="code-inline">python app.py</span></div>
+      </div>
+    </div>
+
+    {% elif d.statut_final == 'invalid_key' %}
+    <div class="step">
+      <div class="step-num" style="background:rgba(248,81,73,.2);color:var(--danger)">1</div>
+      <div class="step-content">
+        <div class="step-title">Vérifier la clé dans .env</div>
+        <div class="step-desc">Ouvrez <span class="code-inline">.env</span> et assurez-vous que la ligne ressemble exactement à :<br>
+          <span class="code-inline">HIBP_API_KEY=a1b2c3d4e5f6...</span><br>
+          ❌ Pas de guillemets : <span class="code-inline">HIBP_API_KEY="a1b2..."</span><br>
+          ❌ Pas d'espace : <span class="code-inline">HIBP_API_KEY = a1b2...</span>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(248,81,73,.2);color:var(--danger)">2</div>
+      <div class="step-content">
+        <div class="step-title">Récupérer une nouvelle clé</div>
+        <div class="step-desc">Sur <strong>haveibeenpwned.com/API/Key</strong>, entrez votre email de souscription.
+          Vous recevrez un lien pour récupérer votre clé existante.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(248,81,73,.2);color:var(--danger)">3</div>
+      <div class="step-content">
+        <div class="step-title">Vérifier votre abonnement</div>
+        <div class="step-desc">Assurez-vous que votre abonnement est actif et que le paiement a été accepté sur le tableau de bord HIBP.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(248,81,73,.2);color:var(--danger)">4</div>
+      <div class="step-content">
+        <div class="step-title">Redémarrer après correction</div>
+        <div class="step-desc"><span class="code-inline">Ctrl+C</span> puis <span class="code-inline">python app.py</span></div>
+      </div>
+    </div>
+
+    {% elif d.statut_final == 'connection_error' %}
+    <div class="step">
+      <div class="step-num" style="background:rgba(210,153,34,.2);color:var(--warn)">1</div>
+      <div class="step-content">
+        <div class="step-title">Vérifier votre connexion internet</div>
+        <div class="step-desc">L'application ne peut pas joindre haveibeenpwned.com. Vérifiez que vous êtes bien connecté à internet.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(210,153,34,.2);color:var(--warn)">2</div>
+      <div class="step-content">
+        <div class="step-title">Tester dans votre navigateur</div>
+        <div class="step-desc">Ouvrez <strong>haveibeenpwned.com</strong> dans votre navigateur. Si le site s'ouvre, l'API devrait fonctionner aussi.</div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="flex gap-2 mt-3">
+  <a href="{{ url_for('leaks.tester_connexion') }}" class="btn btn-primary">
+    🔄 Relancer le diagnostic
+  </a>
+  <a href="{{ url_for('leaks.index') }}" class="btn btn-secondary">
+    ← Retour au moniteur
+  </a>
+  {% if d.statut_final == 'ok' %}
+  <span class="text-small text-muted" style="display:flex;align-items:center">
+    ✅ Vous pouvez maintenant vérifier vos emails
+  </span>
+  {% endif %}
+</div>
+
+{% endblock %}

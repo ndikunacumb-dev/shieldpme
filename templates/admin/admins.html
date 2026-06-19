@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Administrateurs — ShieldPME{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="page-title">
+    Administrateurs
+    <small>{{ admins|length }} compte(s) admin</small>
+  </div>
+  <a href="{{ url_for('admin.creer_admin') }}" class="btn btn-primary btn-sm">+ Créer un admin</a>
+</div>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr><th>Nom</th><th>Email</th><th>Créé le</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for a in admins %}
+      <tr>
+        <td class="fw-600">
+          {{ a.name }}
+          {% if a.id == current_user.id %}
+            <span class="tag tag-info" style="font-size:10px">Vous</span>
+          {% endif %}
+        </td>
+        <td class="mono text-small">{{ a.email }}</td>
+        <td class="text-small text-muted">{{ a.created_at| mtl('%d/%m/%Y') }}</td>
+        <td>
+          {% if a.id != current_user.id %}
+          <form method="POST" action="{{ url_for('admin.supprimer_admin', admin_id=a.id) }}"
+                onsubmit="return confirm('Supprimer cet administrateur ?')">
+            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+          </form>
+          {% else %}
+            <span class="text-muted text-small">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

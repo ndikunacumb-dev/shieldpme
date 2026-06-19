@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Mon abonnement — ShieldPME{% endblock %}
+{% block content %}
+<style>
+.plan-hero{
+  background:linear-gradient(135deg,#0d1420,#111827);
+  border:2px solid {{ plan_actuel.couleur }};
+  border-radius:12px;padding:28px 32px;
+  display:flex;align-items:center;gap:24px;
+  margin-bottom:20px;
+}
+.plan-icon{font-size:48px;flex-shrink:0}
+.plan-hero-info{flex:1}
+.plan-hero-info h2{font-size:22px;font-weight:700;margin-bottom:4px}
+.plan-hero-info p{color:var(--muted);font-size:13px}
+.plan-price-big{
+  font-size:32px;font-weight:700;
+  font-family:'IBM Plex Mono',monospace;
+  color:{{ plan_actuel.couleur }};
+  text-align:right;
+}
+.plan-price-big small{font-size:12px;color:var(--muted);display:block;font-family:inherit;font-weight:400}
+
+.module-status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.module-status-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:16px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.module-status-card.actif{border-color:var(--border)}
+.module-status-card.inactif{opacity:.5}
+.ms-icon{font-size:20px}
+.ms-nom{font-size:13px;font-weight:600}
+.ms-limite{
+  font-size:11px;font-family:'IBM Plex Mono',monospace;
+  padding:2px 8px;border-radius:3px;display:inline-block;width:fit-content;
+}
+.ms-actif{background:rgba(63,185,80,.15);color:var(--success,#3fb950)}
+.ms-inactif{background:rgba(248,81,73,.1);color:var(--danger,#f85149)}
+.ms-illimite{background:rgba(163,113,247,.15);color:var(--purple,#a371f7)}
+</style>
+
+<div class="topbar">
+  <div class="page-title">
+    Mon abonnement
+    <small>Gérer votre plan ShieldPME</small>
+  </div>
+  <a href="{{ url_for('billing.tarifs') }}" class="btn btn-primary btn-sm">Voir tous les plans →</a>
+</div>
+
+<!-- Plan actuel -->
+<div class="plan-hero">
+  <div class="plan-icon">
+    {% if plan_key == 'free' %}🆓
+    {% elif plan_key == 'pme' %}🏢
+    {% else %}⭐{% endif %}
+  </div>
+  <div class="plan-hero-info">
+    <h2>Plan {{ plan_actuel.nom }}
+      <span style="font-size:12px;padding:3px 10px;border-radius:4px;
+        background:{{ plan_actuel.couleur }}22;color:{{ plan_actuel.couleur }};
+        vertical-align:middle;margin-left:8px">ACTIF</span>
+    </h2>
+    <p>{{ plan_actuel.description }}</p>
+    {% if sub and sub.current_period_end %}
+    <p style="margin-top:4px;font-size:12px;color:var(--muted)">
+      Renouvellement : {{ sub.current_period_end | mtl('%d/%m/%Y') }}
+    </p>
+    {% endif %}
+  </div>
+  <div class="plan-price-big">
+    {% if plan_actuel.prix == 0 %}Gratuit
+    {% else %}{{ plan_actuel.prix }}$<small>CAD/mois</small>
+    {% endif %}
+  </div>
+</div>
+
+<!-- État des modules -->
+<div class="card-title mb-3">État de vos modules</div>
+<div class="module-status-grid">
+
+  {% set module_infos = {
+    'audit':      ('✓', 'Audit sécurité'),
+    'phishing':   ('⚠', 'Simulation phishing'),
+    'leaks':      ('◎', 'Moniteur fuites'),
+    'compliance': ('§', 'Conformité PIPEDA'),
+    'logs':       ('≡', 'Analyse de logs'),
+    'policy':     ('☰', 'Politiques'),
+  } %}
+
+  {% for mod_key, mod in plan_actuel.modules.items() %}
+  {% set icon, nom = module_infos[mod_key] %}
+  <div class="module-status-card {% if not mod.actif %}inactif{% endif %}">
+    <div class="ms-icon">{{ icon }}</div>
+    <div class="ms-nom">{{ nom }}</div>
+    {% if not mod.actif %}
+      <span class="ms-limite ms-inactif">Non inclus</span>
+    {% elif mod.limite is none %}
+      <span class="ms-limite ms-illimite">∞ Illimité</span>
+    {% else %}
+      <span class="ms-limite ms-actif">{{ mod.limite }} {{ mod.unite }}</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+</div>
+
+<!-- Actions -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Mettre à niveau</span></div>
+    {% if plan_key == 'free' %}
+    <p class="text-small text-muted mb-3">Passez au plan PME ou Pro pour débloquer tous les modules.</p>
+    <div class="flex gap-2">
+      <a href="{{ url_for('billing.tarifs') }}" class="btn btn-primary">Voir les plans →</a>
+    </div>
+    {% elif plan_key == 'pme' %}
+    <p class="text-small text-muted mb-3">Passez au plan Pro pour tout débloquer en illimité avec surveillance automatique.</p>
+    <a href="{{ url_for('billing.tarifs') }}" class="btn btn-primary">Passer au Pro →</a>
+    {% else %}
+    <p class="text-small text-muted">Vous êtes sur le plan le plus complet. Tous les modules sont actifs et illimités.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Annuler l'abonnement</span></div>
+    {% if plan_key == 'free' %}
+    <p class="text-small text-muted">Vous êtes déjà sur le plan gratuit.</p>
+    {% else %}
+    <p class="text-small text-muted mb-3">
+      En annulant, votre compte reviendra au plan gratuit (audit seulement, 1/mois).
+      Vos données sont conservées.
+    </p>
+    <form method="POST" action="{{ url_for('billing.annuler') }}"
+          onsubmit="return confirm('Annuler votre abonnement et revenir au plan gratuit ?')">
+      <button type="submit" class="btn btn-danger">Annuler l'abonnement</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if plan_key == 'pro' %}
+<div class="card mt-3" style="border-color:rgba(163,113,247,.3)">
+  <div class="card-header">
+    <span class="card-title" style="color:var(--purple,#a371f7)">⭐ Fonctionnalités Pro automatiques</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <div style="background:var(--surface2);border-radius:6px;padding:14px">
+      <div class="fw-600 text-small mb-1">Surveillance HIBP</div>
+      <div class="text-small text-muted">Vérification automatique de vos emails chaque semaine</div>
+    </div>
+    <div style="background:var(--surface2);border-radius:6px;padding:14px">
+      <div class="fw-600 text-small mb-1">Rapport mensuel</div>
+      <div class="text-small text-muted">PDF de sécurité complet envoyé automatiquement chaque mois</div>
+    </div>
+    <div style="background:var(--surface2);border-radius:6px;padding:14px">
+      <div class="fw-600 text-small mb-1">Alertes inactivité</div>
+      <div class="text-small text-muted">Email de rappel si aucun audit depuis 30 jours</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

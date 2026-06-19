@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Admin — ShieldPME{% endblock %}
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.admin-banner{background:linear-gradient(135deg,#1a0a0a,#2d1010);border:1px solid rgba(248,81,73,.3);border-radius:10px;padding:20px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.admin-banner h2{font-size:18px;font-weight:700;color:#fca5a5;margin-bottom:4px}
+.admin-banner p{font-size:12px;color:#7d8590}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.chart-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+</style>
+
+<div class="admin-banner">
+  <div>
+    <h2>🛡 Panneau d'administration</h2>
+    <p>Vue globale de toutes les entreprises clientes · Table admins séparée</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{{ url_for('admin.entreprises') }}" class="btn btn-primary btn-sm">Voir les entreprises</a>
+    <a href="{{ url_for('export.admin_csv_entreprises') }}" class="btn btn-secondary btn-sm">↓ Export CSV</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+  <div class="stat-card"><div class="stat-label">Entreprises clientes</div><div class="stat-value info">{{ total_companies }}</div><div class="stat-sub">table companies</div></div>
+  <div class="stat-card"><div class="stat-label">Score moyen global</div>
+    <div class="stat-value {% if score_moyen>=70 %}ok{% elif score_moyen>=40 %}warn{% else %}danger{% endif %}">
+      {{ score_moyen }}<span style="font-size:13px;color:var(--muted)">/100</span></div>
+    <div class="stat-sub">{{ total_audits }} audits</div></div>
+  <div class="stat-card"><div class="stat-label">Fuites détectées</div><div class="stat-value {% if fuites_non_lues>0 %}danger{% else %}ok{% endif %}">{{ total_fuites }}</div><div class="stat-sub">{{ fuites_non_lues }} non lues</div></div>
+  <div class="stat-card"><div class="stat-label">Administrateurs</div><div class="stat-value info">{{ total_admins }}</div><div class="stat-sub">table admins</div></div>
+</div>
+<div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+  <div class="stat-card"><div class="stat-label">Audits</div><div class="stat-value info">{{ total_audits }}</div></div>
+  <div class="stat-card"><div class="stat-label">Campagnes phishing</div><div class="stat-value info">{{ total_campagnes }}</div></div>
+  <div class="stat-card"><div class="stat-label">Conformités</div><div class="stat-value info">{{ total_conformite }}</div></div>
+  <div class="stat-card"><div class="stat-label">Politiques</div><div class="stat-value info">{{ total_politiques }}</div></div>
+</div>
+
+<!-- Graphiques -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="chart-title">Inscriptions (8 semaines)</div>
+    <canvas id="chartInscriptions" height="160"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Distribution des scores</div>
+    <canvas id="chartScores" height="160"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Secteurs d'activité</div>
+    <canvas id="chartSecteurs" height="160"></canvas>
+  </div>
+</div>
+
+<!-- Dernières entreprises -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Dernières entreprises inscrites</span>
+    <a href="{{ url_for('admin.entreprises') }}" class="btn btn-secondary btn-sm">Voir tout →</a>
+  </div>
+  <table class="table">
+    <thead><tr><th>Entreprise</th><th>Email</th><th>Secteur</th><th>Vérifié</th><th>Inscription</th><th></th></tr></thead>
+    <tbody>
+      {% for c in recent_companies %}
+      <tr>
+        <td class="fw-600">{{ c.name }}</td>
+        <td class="mono text-small">{{ c.email }}</td>
+        <td class="text-small">{{ c.sector or '—' }}</td>
+        <td>{% if c.email_verified %}<span class="tag tag-info">✓</span>{% else %}<span class="tag tag-haute">En attente</span>{% endif %}</td>
+        <td class="text-small text-muted">{{ c.created_at | mtl('%d/%m/%Y') }}</td>
+        <td><a href="{{ url_for('admin.fiche_entreprise', company_id=c.id) }}" class="btn btn-secondary btn-sm">Voir</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-muted text-center" style="padding:24px">Aucune entreprise.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+const dark = '#1e293b', border = '#30363d', text = '#94a3b8';
+Chart.defaults.color = text;
+Chart.defaults.borderColor = border;
+
+// Inscriptions
+new Chart(document.getElementById('chartInscriptions'), {
+  type: 'bar',
+  data: {
+    labels: {{ inscriptions | map(attribute='semaine') | list | tojson }},
+    datasets: [{ label: 'Inscriptions', data: {{ inscriptions | map(attribute='nb') | list | tojson }},
+      backgroundColor: 'rgba(68,147,248,.6)', borderColor: '#4493f8', borderWidth: 1, borderRadius: 4 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: border } }, y: { grid: { color: border }, ticks: { stepSize: 1 } } } }
+});
+
+// Scores
+new Chart(document.getElementById('chartScores'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ tranches.keys() | list | tojson }},
+    datasets: [{ data: {{ tranches.values() | list | tojson }},
+      backgroundColor: ['#f85149','#d29922','#4493f8','#39c5cf','#3fb950'],
+      borderColor: '#161b22', borderWidth: 2 }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } }
+});
+
+// Secteurs
+new Chart(document.getElementById('chartSecteurs'), {
+  type: 'bar',
+  data: {
+    labels: {{ secteurs.keys() | list | tojson }},
+    datasets: [{ label: 'Entreprises', data: {{ secteurs.values() | list | tojson }},
+      backgroundColor: 'rgba(163,113,247,.6)', borderColor: '#a371f7', borderWidth: 1, borderRadius: 4 }]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: border }, ticks: { stepSize: 1 } }, y: { grid: { color: border } } } }
+});
+</script>
+{% endblock %}

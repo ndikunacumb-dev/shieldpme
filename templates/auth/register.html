@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Inscription — ShieldPME</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-box" style="width:460px">
+    <div class="auth-logo">
+      <h1>🛡 Shield<span>PME</span></h1>
+      <p>Créer votre compte entreprise</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom de l'entreprise</label>
+          <input type="text" name="name" placeholder="Boulangerie Tremblay" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="vous@entreprise.ca" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Secteur d'activité</label>
+          <select name="sector">
+            <option value="Commerce">Commerce / Détail</option>
+            <option value="Alimentation">Alimentation / Restaurant</option>
+            <option value="Santé">Santé / Médical</option>
+            <option value="Comptabilité">Comptabilité / Finance</option>
+            <option value="Droit">Droit / Juridique</option>
+            <option value="Construction">Construction</option>
+            <option value="Technologie">Technologie / IT</option>
+            <option value="Éducation">Éducation</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nombre d'employés</label>
+          <input type="number" name="employees" value="5" min="1" max="500">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Domaine web (optionnel)</label>
+          <input type="text" name="domain" placeholder="monentreprise.ca">
+        </div>
+        <div class="form-group">
+          <label>Province</label>
+          <select name="province">
+            <option value="Québec">Québec</option>
+            <option value="Ontario">Ontario</option>
+            <option value="Colombie-Britannique">Colombie-Britannique</option>
+            <option value="Alberta">Alberta</option>
+            <option value="Autre">Autre province</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe (min. 8 caractères)</label>
+        <input type="password" name="password" placeholder="••••••••" required minlength="8">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full mt-3">
+        Créer mon compte
+      </button>
+    </form>
+
+    <hr>
+    <p class="text-center text-small text-muted">
+      Déjà un compte ?
+      <a href="{{ url_for('auth.login') }}" class="text-accent">Se connecter</a>
+    </p>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

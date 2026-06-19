@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc.title }} — ShieldPME{% endblock %}
+{% block content %}
+
+<div class="topbar">
+  <div class="page-title">
+    {{ doc.title }}
+    <small>Généré le {{ doc.created_at| mtl }}</small>
+  </div>
+  <div class="flex gap-2">
+    <a href="{{ url_for('policy.index') }}" class="btn btn-secondary btn-sm">← Retour</a>
+    <button onclick="copyPolicy()" class="btn btn-secondary btn-sm">Copier</button>
+    {% if email_configure %}
+    <form method="POST" action="{{ url_for('policy.envoyer_email', doc_id=doc.id) }}">
+      <button type="submit" class="btn btn-primary btn-sm">📧 Envoyer par email</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if not email_configure %}
+<div class="alert alert-info mb-3">
+  📧 Ajoutez <strong>GMAIL_ADDRESS</strong> et <strong>GMAIL_APP_PASSWORD</strong>
+  dans votre <strong>.env</strong> pour recevoir ce document par email en PDF.
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">{{ doc.title }}</span>
+    <span class="tag badge-green">Prêt à utiliser</span>
+  </div>
+  <div class="policy-content" id="policy-text">{{ doc.content }}</div>
+
+  <div class="mt-4 flex gap-2">
+    <a href="{{ url_for('policy.index') }}" class="btn btn-secondary">Autre politique</a>
+    <button onclick="copyPolicy()" class="btn btn-secondary">Copier le texte</button>
+    {% if email_configure %}
+    <form method="POST" action="{{ url_for('policy.envoyer_email', doc_id=doc.id) }}">
+      <button type="submit" class="btn btn-primary">📧 Recevoir par email (PDF)</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function copyPolicy() {
+  const text = document.getElementById('policy-text').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btns = document.querySelectorAll('button[onclick="copyPolicy()"]');
+    btns.forEach(btn => {
+      btn.textContent = '✓ Copié !';
+      setTimeout(() => btn.textContent = 'Copier le texte', 2000);
+    });
+  });
+}
+</script>
+{% endblock %}

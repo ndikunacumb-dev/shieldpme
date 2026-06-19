@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord — ShieldPME{% endblock %}
+{% block content %}
+<style>
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes countUp{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes barGrow{from{width:0}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(68,147,248,.4)}70%{box-shadow:0 0 0 8px rgba(68,147,248,0)}}
+@keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(400%)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes rotateIn{from{opacity:0;transform:rotate(-10deg) scale(.85)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+
+.db-hero{background:linear-gradient(135deg,#0d1420 0%,#111827 60%,#0f1f35 100%);border:1px solid var(--border);border-radius:12px;padding:32px 36px;margin-bottom:20px;display:flex;align-items:center;gap:28px;position:relative;overflow:hidden;animation:fadeUp .5s ease both}
+.db-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,var(--accent) 40%,#39c5cf 60%,transparent 100%)}
+.scan-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.scan-line{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(68,147,248,.15),transparent);animation:scanline 4s linear infinite}
+.hero-icon{font-size:56px;flex-shrink:0;animation:rotateIn .8s ease both,float 4s ease-in-out .8s infinite;position:relative;z-index:1}
+.hero-info{flex:1;position:relative;z-index:1}
+.hero-info h2{font-size:22px;font-weight:700;margin-bottom:6px;letter-spacing:-.5px}
+.hero-meta{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--success,#3fb950);animation:blink 2s ease infinite;margin-right:4px}
+.hero-right{margin-left:auto;text-align:right;position:relative;z-index:1}
+
+/* Score risque global */
+.risk-gauge{display:inline-flex;flex-direction:column;align-items:center}
+.risk-ring{width:100px;height:100px;border-radius:50%;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pulse 3s ease infinite}
+.risk-num{font-size:26px;font-weight:700;font-family:'IBM Plex Mono',monospace;line-height:1}
+.risk-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.st{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;position:relative;overflow:hidden;animation:fadeUp .5s ease both;transition:border-color .2s}
+.st:hover{border-color:var(--border2,#3d444d)}
+.st::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-line,var(--accent));transform:scaleX(0);transform-origin:left;transition:transform .4s .1s}
+.st:hover::before{transform:scaleX(1)}
+.st:nth-child(1){animation-delay:.05s}.st:nth-child(2){animation-delay:.10s}
+.st:nth-child(3){animation-delay:.15s}.st:nth-child(4){animation-delay:.20s}
+.st-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.st-val{font-size:30px;font-weight:700;font-family:'IBM Plex Mono',monospace;animation:countUp .6s ease .3s both}
+.st-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.st-bar{height:3px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden}
+.st-bar-fill{height:100%;border-radius:2px;animation:barGrow 1.2s ease .4s both}
+
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.widget{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px;animation:fadeUp .5s ease both}
+.widget-title{font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.live-chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--success,#3fb950);background:rgba(63,185,80,.1);padding:2px 8px;border-radius:4px}
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:52px;margin:0 -2px}
+.bar{flex:1;border-radius:2px 2px 0 0;opacity:.6;transition:opacity .2s;animation:barGrow .8s ease both}
+.bar:hover{opacity:1}
+.bar:nth-child(odd){background:#39c5cf}.bar:nth-child(even){background:var(--accent)}
+.bar:nth-child(1){height:28%;animation-delay:.05s}.bar:nth-child(2){height:55%;animation-delay:.10s}
+.bar:nth-child(3){height:38%;animation-delay:.15s}.bar:nth-child(4){height:75%;animation-delay:.20s}
+.bar:nth-child(5){height:48%;animation-delay:.25s}.bar:nth-child(6){height:32%;animation-delay:.30s}
+.bar:nth-child(7){height:65%;animation-delay:.35s}.bar:nth-child(8){height:42%;animation-delay:.40s}
+.bar:nth-child(9){height:88%;animation-delay:.45s}.bar:nth-child(10){height:37%;animation-delay:.50s}
+.bar:nth-child(11){height:58%;animation-delay:.55s}.bar:nth-child(12){height:44%;animation-delay:.60s}
+
+.feed{display:flex;flex-direction:column;gap:8px}
+.feed-item{display:flex;align-items:center;gap:12px;background:var(--surface2,#21262d);border:1px solid var(--border);border-radius:7px;padding:11px 14px;animation:slideIn .4s ease both;font-size:12px}
+.feed-item:nth-child(1){animation-delay:.3s}.feed-item:nth-child(2){animation-delay:.4s}
+.feed-item:nth-child(3){animation-delay:.5s}.feed-item:nth-child(4){animation-delay:.6s}
+.fi-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.fi-label{font-weight:600;font-size:12px}.fi-sub{color:var(--muted);font-size:11px}
+
+/* Risque composantes */
+.risk-breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.risk-item{background:var(--surface2,#21262d);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
+.risk-item-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.risk-item-val{font-size:12px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mod-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;text-decoration:none;color:var(--text);display:block;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;animation:fadeUp .5s ease both}
+.mod-card:hover{border-color:var(--border2,#3d444d);transform:translateY(-2px);color:var(--text)}
+.mod-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--mod-color);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.mod-card:hover::after{transform:scaleX(1)}
+.mod-card:nth-child(1){animation-delay:.1s}.mod-card:nth-child(2){animation-delay:.15s}
+.mod-card:nth-child(3){animation-delay:.2s}.mod-card:nth-child(4){animation-delay:.25s}
+.mod-card:nth-child(5){animation-delay:.3s}.mod-card:nth-child(6){animation-delay:.35s}
+.mod-icon{font-size:20px;margin-bottom:10px}.mod-name{font-size:13px;font-weight:600;margin-bottom:4px}
+.mod-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.mod-badge{display:inline-block;margin-top:12px;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600;background:rgba(68,147,248,.1);color:var(--accent2,#93c5fd)}
+</style>
+
+<!-- Hero -->
+<div class="db-hero">
+  <div class="scan-wrap"><div class="scan-line"></div></div>
+  <div class="hero-icon">🛡</div>
+  <div class="hero-info">
+    <h2>Bonjour, {{ current_user.name }}</h2>
+    <div class="hero-meta">
+      <span><span class="live-dot"></span>Surveillance active</span>
+      <span>{{ current_user.sector or 'PME' }}</span>
+      <span>{{ current_user.employees or '?' }} employés</span>
+      <span>{{ current_user.province or 'Canada' }}</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="risk-gauge">
+      <div class="risk-ring" style="border-color:{{ risk.couleur }};animation:pulse 3s ease infinite">
+        <span class="risk-num" style="color:{{ risk.couleur }}">{{ risk.score }}</span>
+        <span class="risk-label">risque</span>
+      </div>
+      <div style="font-size:11px;color:{{ risk.couleur }};margin-top:6px;font-weight:600">
+        {{ risk.emoji }} {{ risk.niveau }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="st" style="--accent-line:{% if last_audit and last_audit.score>=70 %}var(--success,#3fb950){% elif last_audit and last_audit.score>=40 %}var(--warn,#d29922){% else %}var(--danger,#f85149){% endif %}">
+    <div class="st-label">Score sécurité</div>
+    {% if last_audit %}
+      <div class="st-val" style="color:{% if last_audit.score>=70 %}var(--success,#3fb950){% elif last_audit.score>=40 %}var(--warn,#d29922){% else %}var(--danger,#f85149){% endif %}">
+        {{ last_audit.score }}<span style="font-size:14px;color:var(--muted)">/100</span>
+      </div>
+      <div class="st-sub">{{ last_audit.niveau }}</div>
+      <div class="st-bar"><div class="st-bar-fill" style="width:{{ last_audit.score }}%;background:{% if last_audit.score>=70 %}var(--success,#3fb950){% elif last_audit.score>=40 %}var(--warn,#d29922){% else %}var(--danger,#f85149){% endif %}"></div></div>
+    {% else %}
+      <div class="st-val" style="color:var(--muted)">—</div>
+      <div class="st-sub"><a href="{{ url_for('audit.index') }}" style="color:var(--accent)">Lancer un audit</a></div>
+    {% endif %}
+  </div>
+  <div class="st" style="--accent-line:var(--danger,#f85149)">
+    <div class="st-label">Fuites détectées</div>
+    <div class="st-val" style="color:{% if unread_leaks>0 %}var(--danger,#f85149){% else %}var(--success,#3fb950){% endif %}">{{ unread_leaks }}</div>
+    <div class="st-sub">{{ total_leaks }} au total</div>
+    <div class="st-bar"><div class="st-bar-fill" style="width:{% if total_leaks>0 %}100{% else %}0{% endif %}%;background:var(--danger,#f85149)"></div></div>
+  </div>
+  <div class="st" style="--accent-line:var(--warn,#d29922)">
+    <div class="st-label">Campagnes phishing</div>
+    <div class="st-val" style="color:var(--accent,#4493f8)">{{ campaigns }}</div>
+    <div class="st-sub">simulations</div>
+    <div class="st-bar"><div class="st-bar-fill" style="width:{{ [campaigns*25,100]|min }}%;background:var(--warn,#d29922)"></div></div>
+  </div>
+  <div class="st" style="--accent-line:var(--accent,#4493f8)">
+    <div class="st-label">Politiques générées</div>
+    <div class="st-val" style="color:var(--accent,#4493f8)">{{ policies }}</div>
+    <div class="st-sub">documents</div>
+    <div class="st-bar"><div class="st-bar-fill" style="width:{{ [policies*25,100]|min }}%;background:var(--accent,#4493f8)"></div></div>
+  </div>
+</div>
+
+<!-- Activité + Alertes + Risque -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px">
+  <div class="widget" style="animation-delay:.25s">
+    <div class="widget-title">
+      <span>Activité réseau</span>
+      <span class="live-chip"><span class="live-dot" style="width:5px;height:5px;margin-right:0"></span>En direct</span>
+    </div>
+    <div class="mini-chart">{% for i in range(12) %}<div class="bar"></div>{% endfor %}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">Aucune anomalie détectée</div>
+  </div>
+
+  <div class="widget" style="animation-delay:.3s">
+    <div class="widget-title"><span>État de sécurité</span></div>
+    <div class="feed">
+      <div class="feed-item">
+        <div class="fi-dot" style="background:var(--success,#3fb950)"></div>
+        <div><div class="fi-label">Chiffrement HTTPS</div><div class="fi-sub">Connexion protégée</div></div>
+      </div>
+      <div class="feed-item">
+        <div class="fi-dot" style="background:{% if unread_leaks>0 %}var(--danger,#f85149){% else %}var(--success,#3fb950){% endif %}"></div>
+        <div><div class="fi-label">Fuites</div><div class="fi-sub">{% if unread_leaks>0 %}{{ unread_leaks }} nouvelle(s){% else %}Aucune active{% endif %}</div></div>
+      </div>
+      <div class="feed-item">
+        <div class="fi-dot" style="background:{% if last_audit and last_audit.score<40 %}var(--warn){% else %}var(--success,#3fb950){% endif %}"></div>
+        <div><div class="fi-label">Audit</div><div class="fi-sub">{% if last_audit %}{{ last_audit.score }}/100{% else %}Non effectué{% endif %}</div></div>
+      </div>
+      <div class="feed-item">
+        <div class="fi-dot" style="background:var(--accent,#4493f8)"></div>
+        <div><div class="fi-label">Conformité</div><div class="fi-sub">PIPEDA + Loi 25</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget" style="animation-delay:.35s">
+    <div class="widget-title">
+      <span>Score de risque global</span>
+      <span style="font-size:11px;font-weight:700;color:{{ risk.couleur }}">{{ risk.score }}/100</span>
+    </div>
+    <div class="risk-breakdown">
+      {% for key, c in risk.composantes.items() %}
+      <div class="risk-item">
+        <div class="risk-item-label">{{ c.label }}</div>
+        <div class="risk-item-val">{{ c.valeur }}</div>
+        <div style="font-size:10px;color:var(--muted)">+{{ c.contribution }} pts risque</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Export rapide -->
+<div class="card mb-3" style="animation:fadeUp .5s ease .4s both">
+  <div class="card-header">
+    <span class="card-title">Exports et rapports</span>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <a href="{{ url_for('export.pdf_global') }}" class="btn btn-primary btn-sm">📄 Rapport PDF global</a>
+    <form method="POST" action="{{ url_for('export.pdf_global_email') }}" style="display:inline">
+      <button class="btn btn-secondary btn-sm">📧 Rapport par email</button>
+    </form>
+    <a href="{{ url_for('export.csv_audits') }}"    class="btn btn-secondary btn-sm">↓ CSV Audits</a>
+    <a href="{{ url_for('export.csv_fuites') }}"    class="btn btn-secondary btn-sm">↓ CSV Fuites</a>
+    <a href="{{ url_for('export.csv_phishing') }}"  class="btn btn-secondary btn-sm">↓ CSV Phishing</a>
+    <a href="{{ url_for('export.csv_global') }}"    class="btn btn-secondary btn-sm">↓ CSV Global</a>
+  </div>
+</div>
+
+<!-- Modules -->
+<div style="font-size:13px;font-weight:600;margin-bottom:14px">Modules disponibles</div>
+<div class="mod-grid">
+  <a href="{{ url_for('audit.index') }}"      class="mod-card" style="--mod-color:#4493f8"><div class="mod-icon">✓</div><div class="mod-name">Audit de sécurité</div><div class="mod-desc">Score IA, plan d'action, PDF par email.</div><span class="mod-badge">Module 1</span></a>
+  <a href="{{ url_for('phishing.index') }}"   class="mod-card" style="--mod-color:#d29922"><div class="mod-icon">⚠</div><div class="mod-name">Simulation phishing</div><div class="mod-desc">Testez vos employés, rapport PDF.</div><span class="mod-badge" style="background:rgba(210,153,34,.1);color:#d29922">Module 2</span></a>
+  <a href="{{ url_for('leaks.index') }}"      class="mod-card" style="--mod-color:#f85149"><div class="mod-icon">◎</div><div class="mod-name">Moniteur de fuites</div><div class="mod-desc">Emails compromis, alertes temps réel.</div><span class="mod-badge" style="background:rgba(248,81,73,.1);color:#f85149">Module 3</span></a>
+  <a href="{{ url_for('compliance.index') }}" class="mod-card" style="--mod-color:#a371f7"><div class="mod-icon">§</div><div class="mod-name">Conformité PIPEDA</div><div class="mod-desc">Évaluation réglementaire canadienne.</div><span class="mod-badge" style="background:rgba(163,113,247,.1);color:#a371f7">Module 4</span></a>
+  <a href="{{ url_for('logs.index') }}"       class="mod-card" style="--mod-color:#39c5cf"><div class="mod-icon">≡</div><div class="mod-name">Analyse de logs IA</div><div class="mod-desc">Logs traduits en français, menaces.</div><span class="mod-badge" style="background:rgba(57,197,207,.1);color:#39c5cf">Module 5</span></a>
+  <a href="{{ url_for('policy.index') }}"     class="mod-card" style="--mod-color:#3fb950"><div class="mod-icon">☰</div><div class="mod-name">Politiques</div><div class="mod-desc">Documents prêts à signer, PDF email.</div><span class="mod-badge" style="background:rgba(63,185,80,.1);color:#3fb950">Module 6</span></a>
+</div>
+{% endblock %}

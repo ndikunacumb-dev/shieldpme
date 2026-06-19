@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion — ShieldPME</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>🛡 Shield<span>PME</span></h1>
+      <p>Cybersécurité pour les PME canadiennes</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    {% if bloque %}
+    <div class="alert alert-error">
+      🔒 Trop de tentatives échouées. Réessayez dans {{ reste }} minute(s).
+    </div>
+    {% else %}
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="form-group">
+        <label>Adresse email</label>
+        <input type="email" name="email" placeholder="vous@entreprise.ca" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+      </div>
+      <div class="text-small text-muted mb-3" style="font-size:11px">
+        Compte bloqué après {{ 5 }} tentatives échouées pendant {{ 15 }} minutes.
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+    </form>
+    {% endif %}
+
+    <hr>
+    <!-- Renvoyer verification -->
+    <details style="margin-bottom:8px">
+      <summary style="font-size:12px;color:var(--muted);cursor:pointer">Email de vérification non reçu ?</summary>
+      <form method="POST" action="{{ url_for('auth.renvoyer_verification') }}" style="margin-top:8px">
+        <div style="display:flex;gap:8px">
+          <input type="email" name="email" placeholder="votre@email.ca" style="flex:1;font-size:12px">
+          <button type="submit" class="btn btn-secondary btn-sm">Renvoyer</button>
+        </div>
+      </form>
+    </details>
+    <p class="text-center text-small text-muted">
+      Pas encore de compte ?
+      <a href="{{ url_for('auth.register') }}" class="text-accent">Créer un compte</a>
+    </p>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

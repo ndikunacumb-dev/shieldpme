@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Analyse de logs — ShieldPME{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="page-title">Analyse de logs IA<small>Collez vos logs — l'IA les traduit en français simple</small></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Analyser des logs</span></div>
+    <form method="POST" action="{{ url_for('logs.analyser') }}">
+      <div class="form-group">
+        <label>Type de source</label>
+        <select name="type_source">
+          {% for key, label in sources.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Contenu des logs (max 3000 caractères analysés)</label>
+        <textarea name="contenu_logs" rows="10" placeholder="Collez ici vos logs réseau..."></textarea>
+      </div>
+      <hr>
+      <div class="form-group">
+        {% if email_configure %}
+          <label class="checkbox-label">
+            <input type="checkbox" name="envoyer_email" checked>
+            <span>📧 Recevoir l'analyse PDF à <strong>{{ current_user.email }}</strong></span>
+          </label>
+        {% else %}
+          <div class="text-small text-muted" style="padding:10px;background:var(--surface2);border-radius:5px;border:1px solid var(--border)">
+            📧 Ajoutez GMAIL_ADDRESS dans .env pour recevoir les rapports.
+          </div>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary">Analyser par IA →</button>
+    </form>
+  </div>
+  <div>
+    <div class="card"><div class="card-title mb-2">Types supportés</div>
+      {% for key, label in sources.items() %}<div class="mb-1 text-small">— {{ label }}</div>{% endfor %}
+    </div>
+    {% if analyses %}
+    <div class="card mt-3">
+      <div class="card-title mb-2">Analyses récentes</div>
+      {% for a in analyses %}
+      <div class="mb-2">
+        <div class="text-small fw-600">{{ a.source_type }}</div>
+        <div class="text-small niveau-{{ a.niveau_alerte|lower|replace('é','e')|replace('è','e') }}">{{ a.niveau_alerte }}</div>
+        <div class="text-small text-muted">{{ a.created_at| mtl('%d/%m %H:%M') }}</div>
+        {% if email_configure %}
+        <form method="POST" action="{{ url_for('logs.envoyer_email', analyse_id=a.id) }}">
+          <button class="btn btn-secondary btn-sm mt-1">📧 Email</button>
+        </form>
+        {% endif %}
+      </div>
+      {% if not loop.last %}<hr>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

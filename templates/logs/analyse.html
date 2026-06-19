@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Résultat analyse — ShieldPME{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="page-title">Résultat d'analyse<small>{{ source_label }} — {{ analyse.created_at| mtl }}</small></div>
+  <div class="flex gap-2">
+    <a href="{{ url_for('logs.index') }}" class="btn btn-secondary btn-sm">← Retour</a>
+    {% if email_configure %}
+    <form method="POST" action="{{ url_for('logs.envoyer_email', analyse_id=analyse.id) }}">
+      <button type="submit" class="btn btn-primary btn-sm">📧 Envoyer PDF</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<div class="card mb-3">
+  <div class="flex-between mb-3">
+    <div class="card-title">Résumé</div>
+    <span class="tag tag-{% if rapport.niveau_alerte in ['Élevé','Critique'] %}danger{% elif rapport.niveau_alerte=='Moyen' %}haute{% else %}info{% endif %}">
+      Alerte : {{ rapport.niveau_alerte }}
+    </span>
+  </div>
+  <p>{{ rapport.resume }}</p>
+</div>
+<div class="stats-grid mb-3">
+  <div class="stat-card">
+    <div class="stat-label">Connexions suspectes</div>
+    <div class="stat-value {% if rapport.statistiques.connexions_suspectes>0 %}danger{% else %}ok{% endif %}">{{ rapport.statistiques.connexions_suspectes }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Erreurs</div>
+    <div class="stat-value {% if rapport.statistiques.erreurs_detectees>5 %}warn{% else %}ok{% endif %}">{{ rapport.statistiques.erreurs_detectees }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">IPs étrangères</div>
+    <div class="stat-value {% if rapport.statistiques.ips_etrangeres>3 %}warn{% else %}ok{% endif %}">{{ rapport.statistiques.ips_etrangeres }}</div>
+  </div>
+</div>
+{% if rapport.evenements %}
+<div class="card">
+  <div class="card-header"><span class="card-title">Événements détectés</span></div>
+  <table class="table">
+    <thead><tr><th>Type</th><th>Description</th><th>Gravité</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for e in rapport.evenements %}
+      <tr>
+        <td class="mono text-small">{{ e.type }}</td>
+        <td>{{ e.description }}</td>
+        <td><span class="tag tag-{{ e.gravite|lower }}">{{ e.gravite }}</span></td>
+        <td class="text-small">{{ e.action_recommandee }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<div class="mt-3 flex gap-2">
+  <a href="{{ url_for('logs.index') }}" class="btn btn-secondary">Analyser d'autres logs</a>
+  {% if email_configure %}
+  <form method="POST" action="{{ url_for('logs.envoyer_email', analyse_id=analyse.id) }}">
+    <button type="submit" class="btn btn-primary">📧 Recevoir par email (PDF)</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
